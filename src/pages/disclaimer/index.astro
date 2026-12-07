@@ -1,0 +1,49 @@
+---
+import CommunityDisclosure from '../../components/CommunityDisclosure.astro';
+import CommunityTriShell from '../../layouts/CommunityTriShell.astro';
+import { siteMeta } from '../../lib/community-store.ts';
+import type { CrumbLink, PageAnchor } from '../../types/community.ts';
+
+const pageTitle = `中立声明与商业推广披露 · ${siteMeta.site_name}`;
+const pageDescription =
+  '2027梯子社区 客观评测声明、合作直达参数披露及跨境网络工具合法合规使用提醒。';
+
+const breadcrumbs: CrumbLink[] = [
+  { label: '首页', href: '/' },
+  { label: '免责声明' },
+];
+
+const anchorLinks: PageAnchor[] = [
+  { id: 'disc-policy', label: '评测与合规声明要点' },
+];
+---
+
+<CommunityTriShell
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath="/disclaimer/"
+  breadcrumbs={breadcrumbs}
+  anchorLinks={anchorLinks}
+>
+  <section class="rounded-2xl border border-[#DCE1EA] bg-[#F4F5F7] p-6 space-y-3">
+    <span class="rounded-full bg-[#151922] px-3 py-1 text-xs font-bold text-white whitespace-nowrap">
+      声明与规范
+    </span>
+    <h1 class="text-2xl font-extrabold tracking-tight text-[#141923] sm:text-3xl">
+      2027梯子社区中立评估准则与推广披露声明
+    </h1>
+    <p class="text-sm leading-relaxed text-[#3B4454]">
+      本站坚持数据中立、链路原样直连与合规使用引导原则，保障所有访客知情权。
+    </p>
+  </section>
+
+  <section id="disc-policy" class="scroll-mt-20 rounded-2xl border border-[#DCE1EA] bg-white p-6 space-y-4 text-xs leading-relaxed text-[#3B4454]">
+    <h2 class="text-base font-extrabold text-[#141923]">核心披露与合规约束</h2>
+    <p><strong>1. 非接入服务提供方：</strong>{siteMeta.disclosure.footer_disclaimer}</p>
+    <p><strong>2. 合作直连声明：</strong>{siteMeta.disclosure.affiliate_disclosure}</p>
+    <p><strong>3. 客观计算原则：</strong>{siteMeta.disclosure.neutrality_statement}</p>
+    <p><strong>4. 实时参数核对：</strong>{siteMeta.disclosure.no_fabrication_policy}</p>
+  </section>
+
+  <CommunityDisclosure />
+</CommunityTriShell>

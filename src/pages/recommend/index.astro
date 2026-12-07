@@ -1,0 +1,90 @@
+---
+import CommunityDisclosure from '../../components/CommunityDisclosure.astro';
+import CommunityTriShell from '../../layouts/CommunityTriShell.astro';
+import { rawTopics, siteMeta } from '../../lib/community-store.ts';
+import { getShortTopicLabel } from '../../lib/format-helpers.ts';
+import { getTopicProviders } from '../../lib/tier-ranking-engine.ts';
+import type { CrumbLink, PageAnchor } from '../../types/community.ts';
+
+const pageTitle = `2027 场景选型专题：便宜月付、IEPL专线、不限时与老牌机场推荐 · ${siteMeta.site_name}`;
+const pageDescription =
+  '按八大实际使用场景精准拆解 2027 机场推荐组合：覆盖 20 元内入门月付、年付性价比、IEPL/IPLC 跨境专线、不限时流量包、大流量研发、跨周期老牌与主备双线容灾。';
+
+const breadcrumbs: CrumbLink[] = [
+  { label: '首页', href: '/' },
+  { label: '场景专题' },
+];
+
+const anchorLinks: PageAnchor[] = [
+  { id: 'topics-hub', label: '八大高频选型场景索引' },
+];
+---
+
+<CommunityTriShell
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath="/recommend/"
+  breadcrumbs={breadcrumbs}
+  anchorLinks={anchorLinks}
+>
+  <section class="rounded-2xl border border-[#DCE1EA] bg-[#F4F5F7] p-6 space-y-3">
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="rounded-full bg-[#0E8A7D] px-3 py-1 text-xs font-bold text-white whitespace-nowrap">
+        8 大核心场景专题
+      </span>
+      <span class="rounded-full border border-[#DCE1EA] bg-white px-3 py-1 text-xs font-semibold text-[#3B4454] whitespace-nowrap">
+        按实际需求精准匹配
+      </span>
+    </div>
+    <h1 class="text-2xl font-extrabold tracking-tight text-[#141923] sm:text-3xl">
+      2027 分场景机场推荐专题：预算、专线架构与长持周期选型直达
+    </h1>
+    <p class="text-sm leading-relaxed text-[#3B4454]">
+      摆脱千篇一律的泛化推荐，依据个人网络预算、流量习惯和协议需求选择对应专题，环球梯等第一梯队优质专线标杆在全专题同步提供参照基准。
+    </p>
+  </section>
+
+  <section id="topics-hub" class="scroll-mt-20 grid gap-4 md:grid-cols-2">
+    {rawTopics.map((topic) => {
+      const matched = getTopicProviders(topic.slug);
+      return (
+        <article class="flex flex-col justify-between rounded-2xl border border-[#DCE1EA] bg-white p-5 space-y-4 transition-colors hover:border-[#0E8A7D]">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="rounded-full bg-[#EAF7F5] px-2.5 py-0.5 text-[11px] font-bold text-[#0A6B61] whitespace-nowrap">
+                {getShortTopicLabel(topic.slug, topic.title)}
+              </span>
+              <span class="font-mono text-xs text-[#647084] whitespace-nowrap">
+                入选 {matched.length} 家
+              </span>
+            </div>
+            <h2 class="text-base font-extrabold text-[#141923]">
+              <a href={`/recommend/${topic.slug}/`} class="hover:text-[#2B4593]">
+                {topic.title}
+              </a>
+            </h2>
+            <p class="text-xs leading-relaxed text-[#3B4454]">{topic.summary}</p>
+          </div>
+
+          <div class="space-y-3 border-t border-[#EAECEF] pt-3">
+            <div class="flex flex-wrap gap-1.5 text-[11px]">
+              {matched.slice(0, 4).map((m) => (
+                <span class="rounded bg-[#F4F5F7] px-2 py-0.5 font-semibold text-[#3B4454] whitespace-nowrap">
+                  {m.provider.name}
+                </span>
+              ))}
+            </div>
+            <a
+              href={`/recommend/${topic.slug}/`}
+              class="inline-flex items-center text-xs font-extrabold text-[#2B4593] whitespace-nowrap hover:underline"
+            >
+              查看完整专题推荐 →
+            </a>
+          </div>
+        </article>
+      );
+    })}
+  </section>
+
+  <CommunityDisclosure />
+</CommunityTriShell>

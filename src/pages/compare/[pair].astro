@@ -1,0 +1,181 @@
+---
+import AffiliateLink from '../../components/AffiliateLink.astro';
+import CommunityDisclosure from '../../components/CommunityDisclosure.astro';
+import QuickSwitchPanel from '../../components/QuickSwitchPanel.astro';
+import CommunityTriShell from '../../layouts/CommunityTriShell.astro';
+import { siteMeta } from '../../lib/community-store.ts';
+import { formatUnitGb, formatYuan } from '../../lib/format-helpers.ts';
+import { getComparePairs } from '../../lib/tier-ranking-engine.ts';
+import type { CrumbLink, PageAnchor } from '../../types/community.ts';
+
+export function getStaticPaths() {
+  return getComparePairs().map((pair) => ({
+    params: { pair: pair.pairSlug },
+    props: { pairSlug: pair.pairSlug },
+  }));
+}
+
+const { pairSlug } = Astro.props;
+const allPairs = getComparePairs();
+const current = allPairs.find((p) => p.pairSlug === pairSlug) ?? allPairs[0];
+const { left, right } = current;
+
+const pageTitle = `${left.provider.name} vs ${right.provider.name} 对比 2027：价格、单价、专线与性价比评测 · ${siteMeta.site_name}`;
+const pageDescription = `${left.provider.name} 与 ${right.provider.name} 2027 深度 1v1 横向对比：从入门月付门槛、单 GB 折算花费、IEPL 专线底座、协议兼容性与优惠码角度解析哪家更适合你。`;
+
+const breadcrumbs: CrumbLink[] = [
+  { label: '首页', href: '/' },
+  { label: '1v1 对比', href: '/compare/' },
+  { label: `${left.provider.name} vs ${right.provider.name}` },
+];
+
+const anchorLinks: PageAnchor[] = [
+  { id: 'cmp-duel', label: '核心参数 1v1 对照' },
+  { id: 'cmp-verdict', label: '社区选型决策建议' },
+  { id: 'cmp-others', label: '更多同梯队 1v1 组合' },
+];
+---
+
+<CommunityTriShell
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath={`/compare/${current.pairSlug}/`}
+  breadcrumbs={breadcrumbs}
+  anchorLinks={anchorLinks}
+>
+  <section class="rounded-2xl border border-[#DCE1EA] bg-[#F4F5F7] p-6 space-y-4">
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="rounded-full bg-[#2B4593] px-3 py-1 text-xs font-bold text-white whitespace-nowrap">
+        同梯队 1v1 深度横评
+      </span>
+      <span class="rounded-full border border-[#DCE1EA] bg-white px-3 py-1 font-mono text-xs font-bold text-[#3B4454] whitespace-nowrap">
+        #{left.effectiveRank} vs #{right.effectiveRank}
+      </span>
+    </div>
+    <h1 class="text-2xl font-extrabold tracking-tight text-[#141923] sm:text-3xl">
+      2027 机场推荐对比：{left.provider.name} vs {right.provider.name} 深度横评与选型建议
+    </h1>
+    <p class="text-sm leading-relaxed text-[#3B4454]">
+      同属 2027 高口碑热门一线专线阵营，下面从透明公开套餐门槛、每 GB 折算成本、年付长持优惠与优惠码支持维度直观展开对决。
+    </p>
+  </section>
+
+  <section id="cmp-duel" class="scroll-mt-20 rounded-2xl border border-[#DCE1EA] bg-white p-5 sm:p-6 space-y-4">
+    <h2 class="text-lg font-extrabold text-[#141923]">核心参数并排对照表</h2>
+    <div class="overflow-x-auto rounded-xl border border-[#DCE1EA]">
+      <table class="w-full min-w-[640px] border-collapse text-left text-xs">
+        <thead>
+          <tr class="bg-[#F4F5F7] text-[#141923]">
+            <th class="border-b border-[#DCE1EA] px-4 py-3 font-extrabold whitespace-nowrap">评测维度</th>
+            <th class="border-b border-[#DCE1EA] px-4 py-3 font-extrabold text-[#2B4593] whitespace-nowrap">
+              #{left.effectiveRank} {left.provider.name}
+            </th>
+            <th class="border-b border-[#DCE1EA] px-4 py-3 font-extrabold text-[#0E8A7D] whitespace-nowrap">
+              #{right.effectiveRank} {right.provider.name}
+            </th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[#EAECEF]">
+          <tr>
+            <td class="px-4 py-3 font-bold text-[#141923] whitespace-nowrap">所属稳健梯队</td>
+            <td class="px-4 py-3 font-semibold whitespace-nowrap">{left.tierName}</td>
+            <td class="px-4 py-3 font-semibold whitespace-nowrap">{right.tierName}</td>
+          </tr>
+          <tr>
+            <td class="px-4 py-3 font-bold text-[#141923] whitespace-nowrap">四维综合评分</td>
+            <td class="px-4 py-3 font-mono font-extrabold text-[#2B4593] whitespace-nowrap">{left.scoreTotal.toFixed(1)} 分</td>
+            <td class="px-4 py-3 font-mono font-extrabold text-[#0E8A7D] whitespace-nowrap">{right.scoreTotal.toFixed(1)} 分</td>
+          </tr>
+          <tr>
+            <td class="px-4 py-3 font-bold text-[#141923] whitespace-nowrap">跨境专线底座</td>
+            <td class="px-4 py-3 whitespace-nowrap">{left.lineLabel}</td>
+            <td class="px-4 py-3 whitespace-nowrap">{right.lineLabel}</td>
+          </tr>
+          <tr>
+            <td class="px-4 py-3 font-bold text-[#141923] whitespace-nowrap">现代加密协议</td>
+            <td class="px-4 py-3 whitespace-nowrap">{left.provider.protocols_raw}</td>
+            <td class="px-4 py-3 whitespace-nowrap">{right.provider.protocols_raw}</td>
+          </tr>
+          <tr>
+            <td class="px-4 py-3 font-bold text-[#141923] whitespace-nowrap">入门月付门槛</td>
+            <td class="px-4 py-3 font-mono font-bold text-[#2B4593] whitespace-nowrap">{formatYuan(left.entryMonthlyPrice)}</td>
+            <td class="px-4 py-3 font-mono font-bold text-[#0E8A7D] whitespace-nowrap">{formatYuan(right.entryMonthlyPrice)}</td>
+          </tr>
+          <tr>
+            <td class="px-4 py-3 font-bold text-[#141923] whitespace-nowrap">单 GB 折算成本</td>
+            <td class="px-4 py-3 font-mono whitespace-nowrap">{formatUnitGb(left.bestMonthlyUnitCost)}</td>
+            <td class="px-4 py-3 font-mono whitespace-nowrap">{formatUnitGb(right.bestMonthlyUnitCost)}</td>
+          </tr>
+          <tr>
+            <td class="px-4 py-3 font-bold text-[#141923] whitespace-nowrap">公开周期组合</td>
+            <td class="px-4 py-3 text-[#3B4454]">{left.provider.plans_summary}</td>
+            <td class="px-4 py-3 text-[#3B4454]">{right.provider.plans_summary}</td>
+          </tr>
+          <tr>
+            <td class="px-4 py-3 font-bold text-[#141923] whitespace-nowrap">专属优惠码</td>
+            <td class="px-4 py-3 font-mono font-bold whitespace-nowrap">{left.provider.promo_code || '直享官网价'}</td>
+            <td class="px-4 py-3 font-mono font-bold whitespace-nowrap">{right.provider.promo_code || '直享官网价'}</td>
+          </tr>
+          <tr>
+            <td class="px-4 py-3 font-bold text-[#141923] whitespace-nowrap">快速直达</td>
+            <td class="px-4 py-3 whitespace-nowrap">
+              <div class="flex flex-wrap items-center gap-2">
+                <AffiliateLink
+                  href={left.provider.affiliate_url}
+                  label={`前往 ${left.provider.name}`}
+                  class="rounded-lg bg-[#2B4593] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#1E326E]"
+                />
+                <a href={`/reviews/${left.provider.slug}/`} class="font-bold text-[#2B4593] whitespace-nowrap hover:underline">
+                  详评
+                </a>
+              </div>
+            </td>
+            <td class="px-4 py-3 whitespace-nowrap">
+              <div class="flex flex-wrap items-center gap-2">
+                <AffiliateLink
+                  href={right.provider.affiliate_url}
+                  label={`前往 ${right.provider.name}`}
+                  class="rounded-lg bg-[#0E8A7D] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#0A6B61]"
+                />
+                <a href={`/reviews/${right.provider.slug}/`} class="font-bold text-[#0E8A7D] whitespace-nowrap hover:underline">
+                  详评
+                </a>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="cmp-verdict" class="scroll-mt-20 grid gap-4 md:grid-cols-2">
+    <div class="rounded-2xl border border-[#C8D6F5] bg-[#EDF2FC] p-5 space-y-2">
+      <h2 class="text-base font-extrabold text-[#1E326E]">何时优先挑选 {left.provider.name}？</h2>
+      <p class="text-xs leading-relaxed text-[#3B4454]">{left.provider.highlight_summary}</p>
+    </div>
+    <div class="rounded-2xl border border-[#A9E3DC] bg-[#EAF7F5] p-5 space-y-2">
+      <h2 class="text-base font-extrabold text-[#0A6B61]">何时优先挑选 {right.provider.name}？</h2>
+      <p class="text-xs leading-relaxed text-[#3B4454]">{right.provider.highlight_summary}</p>
+    </div>
+  </section>
+
+  <section id="cmp-others" class="scroll-mt-20 rounded-2xl border border-[#DCE1EA] bg-[#F4F5F7] p-5 space-y-3">
+    <h2 class="text-sm font-extrabold text-[#141923]">其他热门 1v1 机场对比</h2>
+    <div class="flex flex-wrap gap-2">
+      {allPairs
+        .filter((p) => p.pairSlug !== current.pairSlug)
+        .slice(0, 8)
+        .map((p) => (
+          <a
+            href={`/compare/${p.pairSlug}/`}
+            class="rounded-lg border border-[#DCE1EA] bg-white px-3 py-1.5 text-xs font-semibold text-[#3B4454] whitespace-nowrap hover:border-[#2B4593] hover:text-[#2B4593]"
+          >
+            {p.left.provider.name} vs {p.right.provider.name}
+          </a>
+        ))}
+    </div>
+  </section>
+
+  <QuickSwitchPanel />
+  <CommunityDisclosure />
+</CommunityTriShell>

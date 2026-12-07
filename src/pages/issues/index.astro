@@ -1,0 +1,73 @@
+---
+import CommunityDisclosure from '../../components/CommunityDisclosure.astro';
+import QuickSwitchPanel from '../../components/QuickSwitchPanel.astro';
+import CommunityTriShell from '../../layouts/CommunityTriShell.astro';
+import { issueManuals, siteMeta } from '../../lib/community-store.ts';
+import { countHanzi } from '../../lib/format-helpers.ts';
+import type { CrumbLink, PageAnchor } from '../../types/community.ts';
+
+const pageTitle = `2027 机场常见故障排查手册：订阅超时、节点空白、终端与 AI 风控调优 · ${siteMeta.site_name}`;
+const pageDescription =
+  '围绕 2027 稳定机场使用过程中最高频的六类异常场景，提供订阅拉取超时、内核协议缺失、晚高峰 DNS 卡顿、Git 终端未走代理及 AI 人机验证排查的标准化修复路线。';
+
+const breadcrumbs: CrumbLink[] = [
+  { label: '首页', href: '/' },
+  { label: '高频排障手册' },
+];
+
+const anchorLinks: PageAnchor[] = [
+  { id: 'issues-grid', label: '6 大常见故障排查专篇' },
+];
+---
+
+<CommunityTriShell
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath="/issues/"
+  breadcrumbs={breadcrumbs}
+  anchorLinks={anchorLinks}
+>
+  <section class="rounded-2xl border border-[#DCE1EA] bg-[#F4F5F7] p-6 space-y-3">
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="rounded-full bg-[#151922] px-3 py-1 text-xs font-bold text-white whitespace-nowrap">
+        高频排障知识库 ({issueManuals.length} 篇)
+      </span>
+      <span class="rounded-full border border-[#DCE1EA] bg-white px-3 py-1 text-xs font-semibold text-[#3B4454] whitespace-nowrap">
+        自底向上快速定位
+      </span>
+    </div>
+    <h1 class="text-2xl font-extrabold tracking-tight text-[#141923] sm:text-3xl">
+      2027梯子社区高频排障与调优手册：快速定位断连、卡顿与偷跑隐患
+    </h1>
+    <p class="text-sm leading-relaxed text-[#3B4454]">
+      遇事不慌先自检：系统化拆解订阅导入失败、内核兼容缺节点、晚间域名污染、研发命令行超时、流量意外消耗及 AI 验证循环等六类典型顽疾。
+    </p>
+  </section>
+
+  <section id="issues-grid" class="scroll-mt-20 grid gap-4 md:grid-cols-2">
+    {issueManuals.map((issue) => (
+      <article class="flex flex-col justify-between rounded-2xl border border-[#DCE1EA] bg-white p-5 space-y-3 transition-colors hover:border-[#2B4593]">
+        <div class="space-y-2">
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <span class="rounded bg-[#EDF2FC] px-2.5 py-0.5 font-bold text-[#2B4593] whitespace-nowrap">
+              {issue.category}
+            </span>
+            <span class="font-mono text-[#647084] whitespace-nowrap">约 {countHanzi(issue)} 字</span>
+          </div>
+          <h2 class="text-base font-extrabold text-[#141923]">
+            <a href={`/issues/${issue.slug}/`} class="hover:text-[#2B4593]">
+              {issue.title}
+            </a>
+          </h2>
+          <p class="text-xs leading-relaxed text-[#3B4454]">{issue.summary}</p>
+        </div>
+        <a href={`/issues/${issue.slug}/`} class="text-xs font-extrabold text-[#2B4593] whitespace-nowrap hover:underline">
+          查看排障方案 →
+        </a>
+      </article>
+    ))}
+  </section>
+
+  <QuickSwitchPanel />
+  <CommunityDisclosure />
+</CommunityTriShell>

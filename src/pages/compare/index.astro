@@ -1,0 +1,100 @@
+---
+import AffiliateLink from '../../components/AffiliateLink.astro';
+import CommunityDisclosure from '../../components/CommunityDisclosure.astro';
+import CommunityTriShell from '../../layouts/CommunityTriShell.astro';
+import { siteMeta } from '../../lib/community-store.ts';
+import { formatUnitGb, formatYuan } from '../../lib/format-helpers.ts';
+import { getComparePairs } from '../../lib/tier-ranking-engine.ts';
+import type { CrumbLink, PageAnchor } from '../../types/community.ts';
+
+const pairs = getComparePairs();
+const pageTitle = `2027 热门机场 1v1 对比评测：稳定专线、单价门槛与优惠码横评 · ${siteMeta.site_name}`;
+const pageDescription =
+  '2027 靠谱机场推荐 1v1 对比中心：针对前 6 名热门高口碑专线梯子开展两两硬核对照，直观看清月付门槛、单 GB 折算成本、专线底座及优惠力度差距。';
+
+const breadcrumbs: CrumbLink[] = [
+  { label: '首页', href: '/' },
+  { label: '1v1 对比评测' },
+];
+
+const anchorLinks: PageAnchor[] = [
+  { id: 'cmp-grid', label: `全部 ${pairs.length} 组热门 1v1 对决` },
+];
+---
+
+<CommunityTriShell
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath="/compare/"
+  breadcrumbs={breadcrumbs}
+  anchorLinks={anchorLinks}
+>
+  <section class="rounded-2xl border border-[#DCE1EA] bg-[#F4F5F7] p-6 space-y-3">
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="rounded-full bg-[#2B4593] px-3 py-1 text-xs font-bold text-white whitespace-nowrap">
+        {pairs.length} 组两两深度对比
+      </span>
+      <span class="rounded-full border border-[#DCE1EA] bg-white px-3 py-1 text-xs font-semibold text-[#3B4454] whitespace-nowrap">
+        涵盖第一梯队前 6 席
+      </span>
+    </div>
+    <h1 class="text-2xl font-extrabold tracking-tight text-[#141923] sm:text-3xl">
+      2027 稳定机场 1v1 横向对比：同档位价格、单 GB 成本与专线实力对决
+    </h1>
+    <p class="text-sm leading-relaxed text-[#3B4454]">
+      面对多家同属第一梯队的高口碑专线机场难以下手时，直接点入任意两组对比，快速对比入门月付门槛、年付长持折算及协议兼容差异。
+    </p>
+  </section>
+
+  <section id="cmp-grid" class="scroll-mt-20 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+    {pairs.map((pair) => (
+      <article class="flex flex-col justify-between rounded-2xl border border-[#DCE1EA] bg-white p-5 space-y-4 transition-colors hover:border-[#2B4593]/50">
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <span class="rounded bg-[#EDF2FC] px-2 py-0.5 font-mono font-bold text-[#2B4593] whitespace-nowrap">
+              #{pair.left.effectiveRank} vs #{pair.right.effectiveRank}
+            </span>
+            <span class="font-mono text-[#647084] whitespace-nowrap">
+              {pair.left.scoreTotal.toFixed(1)} : {pair.right.scoreTotal.toFixed(1)}
+            </span>
+          </div>
+
+          <h2 class="text-base font-extrabold text-[#141923]">
+            <a href={`/compare/${pair.pairSlug}/`} class="hover:text-[#2B4593]">
+              {pair.left.provider.name} vs {pair.right.provider.name}
+            </a>
+          </h2>
+
+          <div class="grid grid-cols-2 gap-2 rounded-xl border border-[#DCE1EA] bg-[#F4F5F7] p-3 text-xs">
+            <div class="space-y-0.5">
+              <div class="font-bold text-[#141923] whitespace-nowrap">{pair.left.provider.name}</div>
+              <div class="font-mono text-[#2B4593] whitespace-nowrap">{formatYuan(pair.left.entryMonthlyPrice)}</div>
+              <div class="font-mono text-[11px] text-[#647084] whitespace-nowrap">{formatUnitGb(pair.left.bestMonthlyUnitCost)}</div>
+            </div>
+            <div class="space-y-0.5 border-l border-[#DCE1EA] pl-2.5">
+              <div class="font-bold text-[#141923] whitespace-nowrap">{pair.right.provider.name}</div>
+              <div class="font-mono text-[#0E8A7D] whitespace-nowrap">{formatYuan(pair.right.entryMonthlyPrice)}</div>
+              <div class="font-mono text-[11px] text-[#647084] whitespace-nowrap">{formatUnitGb(pair.right.bestMonthlyUnitCost)}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 border-t border-[#EAECEF] pt-3 text-xs">
+          <a
+            href={`/compare/${pair.pairSlug}/`}
+            class="font-extrabold text-[#2B4593] whitespace-nowrap hover:underline"
+          >
+            查看详细对比 →
+          </a>
+          <AffiliateLink
+            href={pair.left.provider.affiliate_url}
+            label={`选 ${pair.left.provider.name}`}
+            class="rounded-md bg-[#2B4593] px-2.5 py-1 text-[11px] font-bold text-white hover:bg-[#1E326E]"
+          />
+        </div>
+      </article>
+    ))}
+  </section>
+
+  <CommunityDisclosure />
+</CommunityTriShell>

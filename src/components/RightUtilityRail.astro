@@ -1,0 +1,301 @@
+---
+import AffiliateLink from './AffiliateLink.astro';
+import { championEntry, getCommunitySummary } from '../lib/tier-ranking-engine.ts';
+import { formatYuan } from '../lib/format-helpers.ts';
+import type { PageAnchor } from '../types/community.ts';
+
+interface Props {
+  anchorLinks?: PageAnchor[];
+}
+
+const { anchorLinks = [] } = Astro.props;
+const summary = getCommunitySummary();
+---
+
+<aside
+  aria-label="右侧社区快捷工具与页面目录"
+  class="hidden xl:block xl:w-72 xl:shrink-0"
+>
+  <div class="sticky top-18 space-y-4">
+    <!-- 1. 本页锚点目录 -->
+    {anchorLinks.length > 0 && (
+      <section class="rounded-2xl border border-[#DCE1EA] bg-[#F4F5F7] p-4 space-y-2.5">
+        <div class="flex items-center justify-between border-b border-[#DCE1EA] pb-2">
+          <h2 class="text-xs font-extrabold tracking-wide text-[#141923] whitespace-nowrap">
+            本页章节索引
+          </h2>
+          <span class="rounded bg-[#EDF2FC] px-2 py-0.5 font-mono text-[10px] font-bold text-[#2B4593] whitespace-nowrap">
+            {anchorLinks.length} 节
+          </span>
+        </div>
+        <nav aria-label="本页锚点" class="space-y-1">
+          {anchorLinks.map((item) => (
+            <a
+              href={`#${item.id}`}
+              class="block truncate rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#3B4454] whitespace-nowrap transition-colors hover:bg-white hover:text-[#2B4593]"
+            >
+              {item.label}
+            </a>
+          ))}
+        </nav>
+      </section>
+    )}
+
+    <!-- 2. 交互式月均预算与流量估算小工具（右侧工具边栏专属功能） -->
+    <section
+      id="community-estimator"
+      class="rounded-2xl border border-[#DCE1EA] bg-white p-4 space-y-3"
+    >
+      <div class="flex items-center justify-between border-b border-[#EAECEF] pb-2">
+        <h2 class="text-xs font-extrabold text-[#141923] whitespace-nowrap">
+          预算与流量速算器
+        </h2>
+        <span class="rounded bg-[#EAF7F5] px-2 py-0.5 text-[10px] font-bold text-[#0A6B61] whitespace-nowrap">
+          快捷工具
+        </span>
+      </div>
+
+      <div class="space-y-2 text-xs">
+        <div class="text-[11px] font-semibold text-[#647084] whitespace-nowrap">
+          1. 选择日常月耗流量档位
+        </div>
+        <div class="grid grid-cols-3 gap-1.5" role="group" aria-label="流量档位">
+          <button
+            type="button"
+            data-est-tier="light"
+            class="est-tier-btn cursor-pointer rounded-lg border border-[#DCE1EA] bg-[#F4F5F7] px-2 py-1.5 text-[11px] font-bold text-[#3B4454] whitespace-nowrap"
+          >
+            轻量 60G
+          </button>
+          <button
+            type="button"
+            data-est-tier="mid"
+            class="est-tier-btn cursor-pointer rounded-lg border border-[#2B4593] bg-[#2B4593] px-2 py-1.5 text-[11px] font-bold text-white whitespace-nowrap"
+          >
+            主力 120G+
+          </button>
+          <button
+            type="button"
+            data-est-tier="heavy"
+            class="est-tier-btn cursor-pointer rounded-lg border border-[#DCE1EA] bg-[#F4F5F7] px-2 py-1.5 text-[11px] font-bold text-[#3B4454] whitespace-nowrap"
+          >
+            大流 300G+
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-2 text-xs">
+        <div class="text-[11px] font-semibold text-[#647084] whitespace-nowrap">
+          2. 倾向付款方式
+        </div>
+        <div class="grid grid-cols-3 gap-1.5" role="group" aria-label="付款方式">
+          <button
+            type="button"
+            data-est-cycle="month"
+            class="est-cycle-btn cursor-pointer rounded-lg border border-[#0E8A7D] bg-[#0E8A7D] px-2 py-1.5 text-[11px] font-bold text-white whitespace-nowrap"
+          >
+            月付验线
+          </button>
+          <button
+            type="button"
+            data-est-cycle="year"
+            class="est-cycle-btn cursor-pointer rounded-lg border border-[#DCE1EA] bg-[#F4F5F7] px-2 py-1.5 text-[11px] font-bold text-[#3B4454] whitespace-nowrap"
+          >
+            长持年付
+          </button>
+          <button
+            type="button"
+            data-est-cycle="once"
+            class="est-cycle-btn cursor-pointer rounded-lg border border-[#DCE1EA] bg-[#F4F5F7] px-2 py-1.5 text-[11px] font-bold text-[#3B4454] whitespace-nowrap"
+          >
+            不限时包
+          </button>
+        </div>
+      </div>
+
+      <div
+        id="est-result-box"
+        class="rounded-xl border border-[#C8D6F5] bg-[#EDF2FC] p-3 text-xs space-y-1.5"
+      >
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-bold text-[#1E326E] whitespace-nowrap">建议月均参考</span>
+          <span id="est-price-out" class="font-mono font-extrabold text-[#2B4593] whitespace-nowrap">
+            19 ~ 24 元/月
+          </span>
+        </div>
+        <p id="est-note-out" class="text-[11px] leading-relaxed text-[#3B4454]">
+          主力 IEPL 专线月付优选：推荐先以环球梯 19 元 120GB 验证本地晚高峰稳定性。
+        </p>
+        <a
+          id="est-link-out"
+          href="/recommend/iepl/"
+          class="inline-flex items-center font-bold text-[#2B4593] whitespace-nowrap hover:underline"
+        >
+          进入 IEPL 专线专题 →
+        </a>
+      </div>
+    </section>
+
+    <!-- 3. 三梯队分布速览与 #1 标杆直达 -->
+    <section class="rounded-2xl border border-[#DCE1EA] bg-[#F4F5F7] p-4 space-y-3">
+      <div class="flex items-center justify-between border-b border-[#DCE1EA] pb-2">
+        <h2 class="text-xs font-extrabold text-[#141923] whitespace-nowrap">
+          三梯队稳健分布
+        </h2>
+        <a
+          href="/tier-list/"
+          class="text-[11px] font-bold text-[#2B4593] whitespace-nowrap hover:underline"
+        >
+          梯队全览 →
+        </a>
+      </div>
+
+      <div class="space-y-1.5 text-xs">
+        <a
+          href="/tier-list/#tier-one"
+          class="flex items-center justify-between rounded-lg border border-[#A5E0CF] bg-[#E9F7F3] px-3 py-1.5 text-[#0B6B56] transition-opacity hover:opacity-90"
+        >
+          <span class="font-bold whitespace-nowrap">第一梯队 · 稳健标杆</span>
+          <span class="font-mono font-extrabold whitespace-nowrap">{summary.tierCounts.tier_one} 家</span>
+        </a>
+        <a
+          href="/tier-list/#tier-two"
+          class="flex items-center justify-between rounded-lg border border-[#C6D5F8] bg-[#EEF2FC] px-3 py-1.5 text-[#2B4593] transition-opacity hover:opacity-90"
+        >
+          <span class="font-bold whitespace-nowrap">第二梯队 · 均衡场景</span>
+          <span class="font-mono font-extrabold whitespace-nowrap">{summary.tierCounts.tier_two} 家</span>
+        </a>
+        <a
+          href="/tier-list/#tier-three"
+          class="flex items-center justify-between rounded-lg border border-[#F3D2B3] bg-[#FDF4EC] px-3 py-1.5 text-[#9C4E12] transition-opacity hover:opacity-90"
+        >
+          <span class="font-bold whitespace-nowrap">第三梯队 · 灵活备选</span>
+          <span class="font-mono font-extrabold whitespace-nowrap">{summary.tierCounts.tier_three} 家</span>
+        </a>
+      </div>
+
+      <div class="rounded-xl border border-[#DCE1EA] bg-white p-3 space-y-2">
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-extrabold text-[#141923] whitespace-nowrap">#1 {championEntry.provider.name}</span>
+          <span class="font-mono text-[11px] font-bold text-[#0E8A7D] whitespace-nowrap">
+            {formatYuan(championEntry.entryMonthlyPrice)}/月起
+          </span>
+        </div>
+        <AffiliateLink
+          href={championEntry.provider.affiliate_url}
+          label="直达 #1 环球梯官网"
+          class="w-full rounded-lg bg-[#2B4593] px-3 py-2 text-xs font-bold text-white hover:bg-[#1E326E]"
+        />
+      </div>
+    </section>
+  </div>
+</aside>
+
+<script is:inline>
+  (() => {
+    const root = document.getElementById('community-estimator');
+    if (!root) return;
+    let tier = 'mid';
+    let cycle = 'month';
+
+    const matrix = {
+      'light-month': {
+        price: '9.9 ~ 18 元/月',
+        note: '适合轻量检索与初次低门槛试错：可重点关注极连云 9.9 元 60GB 或可信云 15 元档。',
+        href: '/recommend/budget/',
+        linkText: '查看 20元内便宜月付 →',
+      },
+      'light-year': {
+        price: '折合 7.42 ~ 8.00 元/月',
+        note: '长持低保活优选：环球梯、大佬云 96 元/年（60GB/月）或梯子云 89 元/年。',
+        href: '/recommend/annual/',
+        linkText: '查看年付性价比专题 →',
+      },
+      'light-once': {
+        price: '169 ~ 199 元/永久起',
+        note: '零月度清零浪费：梯子云 169 元 120GB 起或飞V 189 元 130GB 起不限时流量包。',
+        href: '/recommend/non-expiring/',
+        linkText: '查看不限时流量包专题 →',
+      },
+      'mid-month': {
+        price: '19 ~ 24 元/月',
+        note: '主力 IEPL 专线月付优选：推荐先以环球梯 19 元 120GB 验证本地晚高峰稳定性。',
+        href: '/recommend/iepl/',
+        linkText: '进入 IEPL 专线专题 →',
+      },
+      'mid-year': {
+        price: '折合 8.00 ~ 9.92 元/月',
+        note: '主流按月重置年付：推荐环球梯、云界线 96 元/年（60GB/月）或浪网 119 元/年（80GB/月）。',
+        href: '/recommend/annual/',
+        linkText: '对比年付月均方案 →',
+      },
+      'mid-once': {
+        price: '189 ~ 229 元/永久起',
+        note: '适合主力容灾双线热备：飞V 189 元 130GB 起、灵动云 199 元 150GB 起不限时。',
+        href: '/recommend/backup/',
+        linkText: '进入主备双线专题 →',
+      },
+      'heavy-month': {
+        price: '28 ~ 70 元/月',
+        note: '4K 影音与团队高频拉取：光速云 28 元 200GB、暮光加速 40 元 300GB、隐形人 48 元 360GB。',
+        href: '/recommend/high-traffic/',
+        linkText: '查看高速大流量专题 →',
+      },
+      'heavy-year': {
+        price: '96 ~ 119 元/年 + 按需加购',
+        note: '建议主线先购年付 80GB/月保底，遇集中同步高峰再叠加月付大流量包。',
+        href: '/database/',
+        linkText: '查看套餐资费对比库 →',
+      },
+      'heavy-once': {
+        price: '219 ~ 239 元/150~180GB+',
+        note: '多周期大额按量热备：浪网 239 元 180GB 起或隐形人 229 元 160GB 起。',
+        href: '/recommend/non-expiring/',
+        linkText: '进入不限时按量专题 →',
+      },
+    };
+
+    const priceEl = document.getElementById('est-price-out');
+    const noteEl = document.getElementById('est-note-out');
+    const linkEl = document.getElementById('est-link-out');
+
+    function render() {
+      root.querySelectorAll('.est-tier-btn').forEach((btn) => {
+        const active = btn.getAttribute('data-est-tier') === tier;
+        btn.className = `est-tier-btn cursor-pointer rounded-lg border px-2 py-1.5 text-[11px] font-bold whitespace-nowrap ${
+          active
+            ? 'border-[#2B4593] bg-[#2B4593] text-white'
+            : 'border-[#DCE1EA] bg-[#F4F5F7] text-[#3B4454]'
+        }`;
+      });
+      root.querySelectorAll('.est-cycle-btn').forEach((btn) => {
+        const active = btn.getAttribute('data-est-cycle') === cycle;
+        btn.className = `est-cycle-btn cursor-pointer rounded-lg border px-2 py-1.5 text-[11px] font-bold whitespace-nowrap ${
+          active
+            ? 'border-[#0E8A7D] bg-[#0E8A7D] text-white'
+            : 'border-[#DCE1EA] bg-[#F4F5F7] text-[#3B4454]'
+        }`;
+      });
+      const rec = matrix[`${tier}-${cycle}`];
+      if (rec && priceEl && noteEl && linkEl) {
+        priceEl.textContent = rec.price;
+        noteEl.textContent = rec.note;
+        linkEl.setAttribute('href', rec.href);
+        linkEl.textContent = rec.linkText;
+      }
+    }
+
+    root.querySelectorAll('.est-tier-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        tier = btn.getAttribute('data-est-tier') || 'mid';
+        render();
+      });
+    });
+    root.querySelectorAll('.est-cycle-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        cycle = btn.getAttribute('data-est-cycle') || 'month';
+        render();
+      });
+    });
+  })();
+</script>

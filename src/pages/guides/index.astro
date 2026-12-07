@@ -1,0 +1,108 @@
+---
+import CommunityDisclosure from '../../components/CommunityDisclosure.astro';
+import QuickSwitchPanel from '../../components/QuickSwitchPanel.astro';
+import CommunityTriShell from '../../layouts/CommunityTriShell.astro';
+import {
+  deepGuidePosts,
+  practicalTutorials,
+  siteMeta,
+} from '../../lib/community-store.ts';
+import { countHanzi } from '../../lib/format-helpers.ts';
+import type { CrumbLink, PageAnchor } from '../../types/community.ts';
+
+const pageTitle = `2027 机场选型指南与实战配置教程合集（12 篇纯干货） · ${siteMeta.site_name}`;
+const pageDescription =
+  '2027 机场推荐纯干货知识库：汇集 6 篇深度选型方法论与 6 篇实操落地教程，覆盖 IEPL 专线识别、现代协议对比、晚高峰验线、双线容灾与跨平台实战。';
+
+const breadcrumbs: CrumbLink[] = [
+  { label: '首页', href: '/' },
+  { label: '选型指南与教程' },
+];
+
+const anchorLinks: PageAnchor[] = [
+  { id: 'guides-deep', label: `深度选型指南 (${deepGuidePosts.length}篇)` },
+  { id: 'guides-tutorials', label: `实操落地教程 (${practicalTutorials.length}篇)` },
+];
+---
+
+<CommunityTriShell
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath="/guides/"
+  breadcrumbs={breadcrumbs}
+  anchorLinks={anchorLinks}
+>
+  <section class="rounded-2xl border border-[#DCE1EA] bg-[#F4F5F7] p-6 space-y-3">
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="rounded-full bg-[#2B4593] px-3 py-1 text-xs font-bold text-white whitespace-nowrap">
+        纯干货技术指南 ({deepGuidePosts.length + practicalTutorials.length} 篇)
+      </span>
+      <span class="rounded-full border border-[#A5E0CF] bg-[#E9F7F3] px-3 py-1 text-xs font-bold text-[#0B6B56] whitespace-nowrap">
+        无品牌软广干扰
+      </span>
+    </div>
+    <h1 class="text-2xl font-extrabold tracking-tight text-[#141923] sm:text-3xl">
+      2027 机场推荐选型方法论与实战教程中心
+    </h1>
+    <p class="text-sm leading-relaxed text-[#3B4454]">
+      聚焦线路底层机理、协议生态选型、周期成本精算以及晚高峰实测与双线热备实战，用可复现的工程方法帮助社区成员少走弯路。
+    </p>
+  </section>
+
+  <section id="guides-deep" class="scroll-mt-20 space-y-4">
+    <h2 class="text-lg font-extrabold text-[#141923]">一、选型决策与技术架构深度指南 ({deepGuidePosts.length} 篇)</h2>
+    <div class="grid gap-4 md:grid-cols-2">
+      {deepGuidePosts.map((post) => (
+        <article class="flex flex-col justify-between rounded-2xl border border-[#DCE1EA] bg-white p-5 space-y-3 transition-colors hover:border-[#2B4593]/50">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span class="rounded bg-[#EDF2FC] px-2.5 py-0.5 font-bold text-[#2B4593] whitespace-nowrap">
+                {post.category}
+              </span>
+              <span class="font-mono text-[#647084] whitespace-nowrap">约 {countHanzi(post)} 字</span>
+            </div>
+            <h3 class="text-base font-extrabold text-[#141923]">
+              <a href={`/guides/${post.slug}/`} class="hover:text-[#2B4593]">
+                {post.title}
+              </a>
+            </h3>
+            <p class="text-xs leading-relaxed text-[#3B4454]">{post.summary}</p>
+          </div>
+          <a href={`/guides/${post.slug}/`} class="text-xs font-extrabold text-[#2B4593] whitespace-nowrap hover:underline">
+            阅读全文 →
+          </a>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section id="guides-tutorials" class="scroll-mt-20 space-y-4">
+    <h2 class="text-lg font-extrabold text-[#141923]">二、多场景实操与高可用配置教程 ({practicalTutorials.length} 篇)</h2>
+    <div class="grid gap-4 md:grid-cols-2">
+      {practicalTutorials.map((tut) => (
+        <article class="flex flex-col justify-between rounded-2xl border border-[#DCE1EA] bg-[#F4F5F7] p-5 space-y-3 transition-colors hover:border-[#0E8A7D]">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span class="rounded bg-[#EAF7F5] px-2.5 py-0.5 font-bold text-[#0A6B61] whitespace-nowrap">
+                {tut.category}
+              </span>
+              <span class="font-mono text-[#647084] whitespace-nowrap">约 {countHanzi(tut)} 字</span>
+            </div>
+            <h3 class="text-base font-extrabold text-[#141923]">
+              <a href={`/guides/${tut.slug}/`} class="hover:text-[#0E8A7D]">
+                {tut.title}
+              </a>
+            </h3>
+            <p class="text-xs leading-relaxed text-[#3B4454]">{tut.summary}</p>
+          </div>
+          <a href={`/guides/${tut.slug}/`} class="text-xs font-extrabold text-[#0E8A7D] whitespace-nowrap hover:underline">
+            阅读教程 →
+          </a>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <QuickSwitchPanel />
+  <CommunityDisclosure />
+</CommunityTriShell>

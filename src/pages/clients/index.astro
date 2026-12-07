@@ -1,0 +1,73 @@
+---
+import CommunityDisclosure from '../../components/CommunityDisclosure.astro';
+import QuickSwitchPanel from '../../components/QuickSwitchPanel.astro';
+import CommunityTriShell from '../../layouts/CommunityTriShell.astro';
+import { clientManuals, siteMeta } from '../../lib/community-store.ts';
+import { countHanzi } from '../../lib/format-helpers.ts';
+import type { CrumbLink, PageAnchor } from '../../types/community.ts';
+
+const pageTitle = `2027 主流客户端配置指南：Clash Verge Rev、小火箭、sing-box 与 v2rayN · ${siteMeta.site_name}`;
+const pageDescription =
+  '2027 全平台开源代理客户端实操教程合集：覆盖 Windows、macOS、iOS 与 Android 主流工具的订阅拉取、规则覆写、虚拟网卡开启及多端省电策略。';
+
+const breadcrumbs: CrumbLink[] = [
+  { label: '首页', href: '/' },
+  { label: '客户端配置指南' },
+];
+
+const anchorLinks: PageAnchor[] = [
+  { id: 'clients-grid', label: `6 大主流客户端教程` },
+];
+---
+
+<CommunityTriShell
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath="/clients/"
+  breadcrumbs={breadcrumbs}
+  anchorLinks={anchorLinks}
+>
+  <section class="rounded-2xl border border-[#DCE1EA] bg-[#F4F5F7] p-6 space-y-3">
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="rounded-full bg-[#0E8A7D] px-3 py-1 text-xs font-bold text-white whitespace-nowrap">
+        全平台客户端适配 ({clientManuals.length} 篇)
+      </span>
+      <span class="rounded-full border border-[#DCE1EA] bg-white px-3 py-1 text-xs font-semibold text-[#3B4454] whitespace-nowrap">
+        桌面 / 苹果移动 / 电视 / 安卓全覆盖
+      </span>
+    </div>
+    <h1 class="text-2xl font-extrabold tracking-tight text-[#141923] sm:text-3xl">
+      2027 机场订阅客户端配置手册：订阅导入、分流规则与协议核验
+    </h1>
+    <p class="text-sm leading-relaxed text-[#3B4454]">
+      覆盖桌面主流 Clash Verge Rev 与 v2rayN、苹果生态 Shadowrocket / Stash / Quantumult X 以及跨平台底座 sing-box 的系统化配置实践。
+    </p>
+  </section>
+
+  <section id="clients-grid" class="scroll-mt-20 grid gap-4 md:grid-cols-2">
+    {clientManuals.map((manual) => (
+      <article class="flex flex-col justify-between rounded-2xl border border-[#DCE1EA] bg-white p-5 space-y-3 transition-colors hover:border-[#0E8A7D]">
+        <div class="space-y-2">
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <span class="rounded bg-[#EAF7F5] px-2.5 py-0.5 font-bold text-[#0A6B61] whitespace-nowrap">
+              {manual.category}
+            </span>
+            <span class="font-mono text-[#647084] whitespace-nowrap">约 {countHanzi(manual)} 字</span>
+          </div>
+          <h2 class="text-base font-extrabold text-[#141923]">
+            <a href={`/clients/${manual.slug}/`} class="hover:text-[#0E8A7D]">
+              {manual.title}
+            </a>
+          </h2>
+          <p class="text-xs leading-relaxed text-[#3B4454]">{manual.summary}</p>
+        </div>
+        <a href={`/clients/${manual.slug}/`} class="text-xs font-extrabold text-[#0E8A7D] whitespace-nowrap hover:underline">
+          查看配置教程 →
+        </a>
+      </article>
+    ))}
+  </section>
+
+  <QuickSwitchPanel />
+  <CommunityDisclosure />
+</CommunityTriShell>

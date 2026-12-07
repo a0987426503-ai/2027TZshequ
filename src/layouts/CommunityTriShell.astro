@@ -1,0 +1,508 @@
+---
+import '../styles/community-studio.css';
+import CommunitySchemaHead from '../components/CommunitySchemaHead.astro';
+import RightUtilityRail from '../components/RightUtilityRail.astro';
+import {
+  clientManuals,
+  combinedGuides,
+  issueManuals,
+  rawTopics,
+  siteMeta,
+} from '../lib/community-store.ts';
+import { getShortTopicLabel } from '../lib/format-helpers.ts';
+import { getCommunitySummary } from '../lib/tier-ranking-engine.ts';
+import { buildCanonicalUrl, getPrimaryOrigin } from '../lib/site-origin.ts';
+import type { CrumbLink, PageAnchor, SchemaObject } from '../types/community.ts';
+
+interface Props {
+  title: string;
+  description: string;
+  canonicalPath?: string;
+  ogType?: 'website' | 'article';
+  breadcrumbs?: CrumbLink[];
+  anchorLinks?: PageAnchor[];
+  schemas?: SchemaObject[];
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description,
+  canonicalPath = Astro.url.pathname,
+  ogType = 'website',
+  breadcrumbs = [],
+  anchorLinks = [],
+  schemas = [],
+  noindex = false,
+} = Astro.props;
+
+const origin = getPrimaryOrigin().replace(/\/$/, '');
+const normPath = canonicalPath.startsWith('/') ? canonicalPath : `/${canonicalPath}`;
+const canonicalUrl = buildCanonicalUrl(normPath);
+const feedUrl = `${origin}/feed.xml`;
+const isHome = normPath === '/';
+const currentPath = Astro.url.pathname;
+const summary = getCommunitySummary();
+
+const pageTitle = title.includes(siteMeta.site_name)
+  ? title
+  : `${title} · ${siteMeta.site_name}`;
+
+// 精简主导航（严控 4 项，首页与机场排行全端永久直接外露，绝不隐藏进下拉/折叠菜单）
+const topPrimaryNav = [
+  { label: siteMeta.ui_meta.nav_home_label, href: '/', alwaysVisible: true },
+  { label: siteMeta.ui_meta.nav_ranking_label, href: '/ranking/', alwaysVisible: true },
+  { label: '三梯队总览', href: '/tier-list/', alwaysVisible: false },
+  { label: '1v1 对比', href: '/compare/', alwaysVisible: false },
+];
+
+const leftCoreNav = [
+  { label: siteMeta.ui_meta.nav_home_label, href: '/', badge: '社区首页' },
+  { label: siteMeta.ui_meta.nav_ranking_label, href: '/ranking/', badge: '6维榜' },
+  { label: '机场评测全览', href: '/providers/', badge: `${summary.totalBrands}家` },
+  { label: '三梯队评级', href: '/tier-list/', badge: '3梯队' },
+  { label: '套餐价格行情', href: '/database/', badge: `${summary.totalPlans}档` },
+  { label: '1v1 同档横评', href: '/compare/', badge: '15组' },
+];
+
+const leftTopicLinks = rawTopics.map((t) => ({
+  label: getShortTopicLabel(t.slug, t.title),
+  href: `/recommend/${t.slug}/`,
+}));
+
+const leftEncyclopediaLinks = [
+  { label: '选型指南与教程', href: '/guides/', count: `${combinedGuides.length}篇` },
+  { label: '客户端适配指南', href: '/clients/', count: `${clientManuals.length}篇` },
+  { label: '高频排障手册', href: '/issues/', count: `${issueManuals.length}篇` },
+  { label: '评分算法标准', href: '/methodology/', count: '透明' },
+  { label: '站内方案检索', href: '/search/', count: '速查' },
+];
+---
+
+<!doctype html>
+<html lang={siteMeta.language}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={`${siteMeta.site_name} RSS`}
+      href={feedUrl}
+    />
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:site_name" content={siteMeta.site_name} />
+    <meta property="og:locale" content="zh_CN" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+
+    <CommunitySchemaHead
+      breadcrumbs={!isHome ? breadcrumbs : []}
+      schemas={schemas}
+      pageUrl={canonicalUrl}
+    />
+    <slot name="head" />
+  </head>
+
+  <body class="flex min-h-screen flex-col bg-[#FFFFFF] text-[#141923]">
+    <!-- 顶部纯白居中聚合主栏：所有导航与检索紧凑居中对齐，首页与机场排行全端永久直接外露 -->
+    <header class="sticky top-0 z-40 border-b border-[#DCE1EA] bg-[#FFFFFF]/95 backdrop-blur-md">
+      <div class="mx-auto flex max-w-[1640px] flex-wrap items-center justify-center gap-x-3 gap-y-2 px-4 py-2.5 sm:px-6">
+        <button
+          id="sq-mobile-menu-btn"
+          type="button"
+          aria-controls="sq-mobile-drawer"
+          aria-expanded="false"
+          class="inline-flex items-center rounded-lg border border-[#DCE1EA] bg-[#F4F5F7] px-2.5 py-1.5 text-xs font-bold text-[#141923] whitespace-nowrap lg:hidden"
+        >
+          频道导航
+        </button>
+
+        <a
+          href="/"
+          class="inline-flex shrink-0 items-center gap-2 whitespace-nowrap transition-opacity hover:opacity-85"
+        >
+          <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#D6E1F8] bg-[#EDF2FC]" aria-hidden="true">
+            <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M5 17L10.5 7M13.5 17L19 7" stroke="#2B4593" stroke-width="2.2" stroke-linecap="round" />
+              <path d="M7.5 14H15" stroke="#0E8A7D" stroke-width="2.2" stroke-linecap="round" />
+              <path d="M9.5 10H17" stroke="#2B4593" stroke-width="2.2" stroke-linecap="round" />
+              <circle cx="19" cy="7" r="2" fill="#0E8A7D" />
+            </svg>
+          </span>
+          <span class="text-sm font-extrabold tracking-tight text-[#141923] whitespace-nowrap">
+            {siteMeta.site_name}
+          </span>
+        </a>
+
+        <span class="hidden h-4 w-px bg-[#DCE1EA] sm:inline-block" aria-hidden="true"></span>
+
+        <nav aria-label="主导航" class="flex flex-wrap items-center justify-center gap-1.5">
+          {topPrimaryNav.map((item) => {
+            const isRoot = item.href === '/';
+            const active = isRoot
+              ? currentPath === '/'
+              : currentPath.startsWith(item.href);
+            return (
+              <a
+                href={item.href}
+                class={`${
+                  item.alwaysVisible ? 'inline-flex' : 'hidden sm:inline-flex'
+                } shrink-0 items-center rounded-lg px-3 py-1.5 text-xs font-bold whitespace-nowrap transition-colors ${
+                  active
+                    ? 'bg-[#2B4593] text-white'
+                    : item.alwaysVisible
+                      ? 'border border-[#C8D6F5] bg-[#EDF2FC] text-[#1E326E] hover:border-[#2B4593]'
+                      : 'border border-[#DCE1EA] bg-[#F4F5F7] text-[#3B4454] hover:border-[#2B4593] hover:text-[#2B4593]'
+                }`}
+              >
+                {item.label}
+              </a>
+            );
+          })}
+          <a
+            href="/recommend/"
+            class={`hidden rounded-lg px-3 py-1.5 text-xs font-bold whitespace-nowrap transition-colors md:inline-flex ${
+              currentPath.startsWith('/recommend/')
+                ? 'bg-[#0E8A7D] text-white'
+                : 'border border-[#A9E3DC] bg-[#EAF7F5] text-[#0A6B61] hover:border-[#0E8A7D]'
+            }`}
+          >
+            场景专题
+          </a>
+        </nav>
+
+        <span class="hidden h-4 w-px bg-[#DCE1EA] sm:inline-block" aria-hidden="true"></span>
+
+        <form action="/search/" method="get" role="search" class="hidden sm:flex shrink-0 items-center gap-1.5">
+          <label for="sq-top-search" class="sr-only">站内搜索</label>
+          <input
+            id="sq-top-search"
+            type="search"
+            name="q"
+            placeholder="搜品牌 / 优惠码 / 教程"
+            class="w-40 rounded-lg border border-[#DCE1EA] bg-[#F4F5F7] px-2.5 py-1.5 text-xs text-[#141923] placeholder-[#647084] focus:border-[#2B4593] focus:bg-white focus:outline-none lg:w-44"
+          />
+          <button
+            type="submit"
+            class="cursor-pointer rounded-lg bg-[#151922] px-3 py-1.5 text-xs font-bold text-white whitespace-nowrap hover:bg-[#2B4593]"
+          >
+            检索
+          </button>
+        </form>
+      </div>
+
+      <!-- 移动端抽屉菜单（仅含二级入口与专题，“首页”与“机场排行”始终在顶部直接可见） -->
+      <div
+        id="sq-mobile-drawer"
+        class="hidden border-t border-[#DCE1EA] bg-[#151922] px-4 py-4 text-xs text-[#F1F4F9] lg:hidden"
+      >
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div class="space-y-1.5">
+            <div class="font-bold text-[#9AA5B8] whitespace-nowrap">核心频道</div>
+            <div class="flex flex-wrap gap-1.5">
+              {leftCoreNav.map((item) => (
+                <a
+                  href={item.href}
+                  class="rounded-md border border-[#2D3548] bg-[#1F2533] px-2.5 py-1 font-semibold text-[#F1F4F9] whitespace-nowrap hover:border-[#0E8A7D]"
+                >
+                  {item.label}
+                </a>
+              ))}
+            </div>
+          </div>
+          <div class="space-y-1.5">
+            <div class="font-bold text-[#9AA5B8] whitespace-nowrap">专题与干货百科</div>
+            <div class="flex flex-wrap gap-1.5">
+              {leftEncyclopediaLinks.map((item) => (
+                <a
+                  href={item.href}
+                  class="rounded-md border border-[#2D3548] bg-[#1F2533] px-2.5 py-1 font-semibold text-[#F1F4F9] whitespace-nowrap hover:border-[#2B4593]"
+                >
+                  {item.label}
+                </a>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 三栏社区主工作台：深炭左轨（可折叠分组） + 纯昼白主画布 + 右侧粘性估算器边栏 -->
+    <div id="top" class="mx-auto flex w-full max-w-[1640px] flex-1 items-start gap-6 px-4 py-5 sm:px-6 lg:gap-7">
+      <!-- 左侧深炭石墨可折叠垂直导航栏 -->
+      <aside
+        aria-label="左侧社区导航与可折叠分组"
+        class="rail-scroll hidden lg:flex lg:w-64 lg:shrink-0 lg:flex-col lg:justify-between lg:sticky lg:top-16 lg:max-h-[calc(100vh-5rem)] lg:overflow-y-auto rounded-2xl border border-[#2D3548] bg-[#151922] p-4 text-[#F1F4F9] shadow-sm"
+      >
+        <div class="space-y-5">
+          <div class="flex items-center justify-between border-b border-[#2D3548] pb-3">
+            <span class="text-xs font-extrabold tracking-wide text-[#F1F4F9] whitespace-nowrap">
+              社区频道索引
+            </span>
+            <span class="rounded bg-[#0E8A7D] px-2 py-0.5 font-mono text-[10px] font-bold text-white whitespace-nowrap">
+              {siteMeta.edition_tag}
+            </span>
+          </div>
+
+          <nav aria-label="核心频道列表" class="space-y-1">
+            {leftCoreNav.map((item) => {
+              const isRoot = item.href === '/';
+              const active = isRoot ? currentPath === '/' : currentPath.startsWith(item.href);
+              return (
+                <a
+                  href={item.href}
+                  class={`flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs font-semibold whitespace-nowrap transition-colors ${
+                    active
+                      ? 'bg-[#2B4593] text-white'
+                      : 'text-[#D6DCE8] hover:bg-[#1F2533] hover:text-white'
+                  }`}
+                >
+                  <span class="whitespace-nowrap">{item.label}</span>
+                  <span
+                    class={`rounded px-1.5 py-0.5 font-mono text-[10px] font-bold whitespace-nowrap ${
+                      active ? 'bg-white/20 text-white' : 'bg-[#1F2533] text-[#9AA5B8]'
+                    }`}
+                  >
+                    {item.badge}
+                  </span>
+                </a>
+              );
+            })}
+          </nav>
+
+          <!-- 可折叠分组 1：八大场景专题 -->
+          <details open class="group border-t border-[#2D3548] pt-3.5">
+            <summary class="flex cursor-pointer list-none items-center justify-between rounded-lg px-2 py-1 text-xs font-extrabold text-[#9AA5B8] whitespace-nowrap hover:text-white">
+              <span>八大场景选型专题</span>
+              <span class="font-mono text-[10px] text-[#0E8A7D] whitespace-nowrap group-open:hidden">+ 展开</span>
+              <span class="hidden font-mono text-[10px] text-[#0E8A7D] whitespace-nowrap group-open:inline">− 收起</span>
+            </summary>
+            <nav aria-label="八大场景专题侧栏" class="mt-2 space-y-1">
+              <a
+                href="/recommend/"
+                class={`block rounded-lg px-3 py-1.5 text-xs font-bold whitespace-nowrap ${
+                  currentPath === '/recommend/'
+                    ? 'bg-[#0E8A7D] text-white'
+                    : 'text-[#7EE8D8] hover:bg-[#1F2533]'
+                }`}
+              >
+                全部专题总览 (8大类)
+              </a>
+              {leftTopicLinks.map((t) => {
+                const active = currentPath === t.href;
+                return (
+                  <a
+                    href={t.href}
+                    class={`block truncate rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
+                      active
+                        ? 'bg-[#1F2533] font-bold text-white border-l-2 border-[#0E8A7D]'
+                        : 'text-[#B8C1D1] hover:bg-[#1F2533] hover:text-white'
+                    }`}
+                  >
+                    {t.label}
+                  </a>
+                );
+              })}
+            </nav>
+          </details>
+
+          <!-- 可折叠分组 2：24 篇干货百科与工具 -->
+          <details open class="group border-t border-[#2D3548] pt-3.5">
+            <summary class="flex cursor-pointer list-none items-center justify-between rounded-lg px-2 py-1 text-xs font-extrabold text-[#9AA5B8] whitespace-nowrap hover:text-white">
+              <span>24 篇干货指南与工具</span>
+              <span class="font-mono text-[10px] text-[#7EE8D8] whitespace-nowrap group-open:hidden">+ 展开</span>
+              <span class="hidden font-mono text-[10px] text-[#7EE8D8] whitespace-nowrap group-open:inline">− 收起</span>
+            </summary>
+            <nav aria-label="干货百科侧栏" class="mt-2 space-y-1">
+              {leftEncyclopediaLinks.map((item) => {
+                const active = currentPath.startsWith(item.href);
+                return (
+                  <a
+                    href={item.href}
+                    class={`flex items-center justify-between gap-2 rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
+                      active
+                        ? 'bg-[#1F2533] font-bold text-white'
+                        : 'text-[#B8C1D1] hover:bg-[#1F2533] hover:text-white'
+                    }`}
+                  >
+                    <span class="whitespace-nowrap">{item.label}</span>
+                    <span class="font-mono text-[10px] text-[#9AA5B8] whitespace-nowrap">{item.count}</span>
+                  </a>
+                );
+              })}
+            </nav>
+          </details>
+        </div>
+
+        <div class="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-[#2D3548] pt-3.5 text-[11px] text-[#9AA5B8]">
+          <a href="/about/" class="whitespace-nowrap hover:text-white">关于社区</a>
+          <a href="/changelog/" class="whitespace-nowrap hover:text-white">更新日志</a>
+          <a href="/disclaimer/" class="whitespace-nowrap hover:text-white">免责声明</a>
+          <a href="/feed.xml" class="whitespace-nowrap hover:text-[#7EE8D8]">RSS</a>
+        </div>
+      </aside>
+
+      <!-- 中央纯昼白主内容流 -->
+      <main class="min-w-0 flex-1 space-y-7">
+        {!isHome && breadcrumbs.length > 0 && (
+          <nav
+            aria-label="面包屑导航"
+            class="flex flex-wrap items-center gap-1.5 rounded-xl border border-[#DCE1EA] bg-[#F4F5F7] px-4 py-2 text-xs text-[#647084]"
+          >
+            {breadcrumbs.map((crumb, idx) => (
+              <>
+                {idx > 0 && <span class="text-[#BFC7D5]">/</span>}
+                {crumb.href ? (
+                  <a
+                    href={crumb.href}
+                    class="font-medium text-[#3B4454] whitespace-nowrap hover:text-[#2B4593]"
+                  >
+                    {crumb.label}
+                  </a>
+                ) : (
+                  <span class="font-bold text-[#141923] whitespace-nowrap">{crumb.label}</span>
+                )}
+              </>
+            ))}
+          </nav>
+        )}
+
+        <slot />
+      </main>
+
+      <!-- 右侧粘性章节目录 + 交互式预算速算器 + 三梯队仪表 -->
+      <RightUtilityRail anchorLinks={anchorLinks} />
+    </div>
+
+    <!-- 深炭底部全站索引矩阵 -->
+    <footer class="mt-12 border-t border-[#2D3548] bg-[#151922] text-xs text-[#B8C1D1]">
+      <div class="mx-auto max-w-[1640px] px-4 py-10 sm:px-6 space-y-8">
+        <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+          <div class="space-y-3">
+            <div class="flex items-center gap-2">
+              <span class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#2A3346] bg-[#1F2533]" aria-hidden="true">
+                <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M5 17L10.5 7M13.5 17L19 7" stroke="#7C9BFF" stroke-width="2.2" stroke-linecap="round" />
+                  <path d="M7.5 14H15" stroke="#39B5A8" stroke-width="2.2" stroke-linecap="round" />
+                  <path d="M9.5 10H17" stroke="#E5ECFF" stroke-width="2.2" stroke-linecap="round" />
+                  <circle cx="19" cy="7" r="2" fill="#39B5A8" />
+                </svg>
+              </span>
+              <span class="text-sm font-extrabold text-white whitespace-nowrap">
+                {siteMeta.site_name}
+              </span>
+            </div>
+            <p class="leading-relaxed text-[#9AA5B8]">
+              {siteMeta.site_tagline}
+            </p>
+            <p class="font-mono text-[11px] text-[#7EE8D8]">
+              在售 {summary.totalBrands} 家 · {summary.totalPlans} 档方案 · 24 篇纯干货指南
+            </p>
+          </div>
+
+          <div class="space-y-2.5">
+            <div class="font-extrabold text-white whitespace-nowrap">核心频道与榜单</div>
+            <ul class="grid grid-cols-2 gap-x-4 gap-y-2">
+              <li><a href="/" class="whitespace-nowrap hover:text-white">首页</a></li>
+              <li><a href="/ranking/" class="whitespace-nowrap hover:text-white">机场排行</a></li>
+              <li><a href="/providers/" class="whitespace-nowrap hover:text-white">20 家机场全览</a></li>
+              <li><a href="/tier-list/" class="whitespace-nowrap hover:text-white">三梯队稳健榜</a></li>
+              <li><a href="/database/" class="whitespace-nowrap hover:text-white">资费单价统计</a></li>
+              <li><a href="/compare/" class="whitespace-nowrap hover:text-white">1v1 同档对比</a></li>
+            </ul>
+          </div>
+
+          <div class="space-y-2.5">
+            <div class="font-extrabold text-white whitespace-nowrap">热门场景与教程</div>
+            <ul class="grid grid-cols-2 gap-x-4 gap-y-2">
+              {rawTopics.slice(0, 6).map((topic) => (
+                <li>
+                  <a href={`/recommend/${topic.slug}/`} class="whitespace-nowrap hover:text-white">
+                    {getShortTopicLabel(topic.slug, topic.title)}
+                  </a>
+                </li>
+              ))}
+              <li><a href="/guides/" class="whitespace-nowrap hover:text-white">选型深度指南</a></li>
+              <li><a href="/clients/" class="whitespace-nowrap hover:text-white">客户端配置库</a></li>
+            </ul>
+          </div>
+
+          <div class="space-y-2.5">
+            <div class="font-extrabold text-white whitespace-nowrap">标准与网站地图</div>
+            <ul class="grid grid-cols-2 gap-x-4 gap-y-2">
+              <li><a href="/issues/" class="whitespace-nowrap hover:text-white">排障排雷手册</a></li>
+              <li><a href="/methodology/" class="whitespace-nowrap hover:text-white">评测评分标准</a></li>
+              <li><a href="/about/" class="whitespace-nowrap hover:text-white">关于社区</a></li>
+              <li><a href="/changelog/" class="whitespace-nowrap hover:text-white">更新日志</a></li>
+              <li><a href="/disclaimer/" class="whitespace-nowrap hover:text-white">中立免责声明</a></li>
+              <li><a href="/search/" class="whitespace-nowrap hover:text-white">站内检索</a></li>
+            </ul>
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <a
+                href="/sitemap.xml"
+                class="rounded-md border border-[#2D3548] bg-[#1F2533] px-2.5 py-1 font-mono text-[11px] text-[#7EE8D8] whitespace-nowrap hover:border-[#0E8A7D]"
+              >
+                /sitemap.xml
+              </a>
+              <a
+                href="/feed.xml"
+                class="rounded-md border border-[#2D3548] bg-[#1F2533] px-2.5 py-1 font-mono text-[11px] text-[#C5D5F7] whitespace-nowrap hover:border-[#2B4593]"
+              >
+                /feed.xml
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 border-t border-[#2D3548] pt-5 text-[11px] text-[#9AA5B8]">
+          <p>{siteMeta.disclosure.footer_disclaimer}</p>
+          <p class="whitespace-nowrap">
+            © {siteMeta.default_year} {siteMeta.site_name} · 数据口径 {siteMeta.data_updated_at}
+          </p>
+        </div>
+      </div>
+    </footer>
+
+    <script is:inline>
+      (() => {
+        const menuBtn = document.getElementById('sq-mobile-menu-btn');
+        const drawer = document.getElementById('sq-mobile-drawer');
+        if (menuBtn && drawer) {
+          menuBtn.addEventListener('click', () => {
+            const isHidden = drawer.classList.toggle('hidden');
+            menuBtn.setAttribute('aria-expanded', String(!isHidden));
+          });
+        }
+
+        document.addEventListener('click', async (event) => {
+          const target = event.target;
+          if (!(target instanceof Element)) return;
+          const btn = target.closest('[data-copy-code]');
+          if (!btn) return;
+          const code = btn.getAttribute('data-copy-code');
+          if (!code) return;
+          const original = btn.textContent;
+          try {
+            await navigator.clipboard.writeText(code);
+            btn.textContent = `已复制 ${code}`;
+          } catch {
+            btn.textContent = `优惠码 ${code}`;
+          }
+          setTimeout(() => {
+            btn.textContent = original;
+          }, 1600);
+        });
+      })();
+    </script>
+  </body>
+</html>

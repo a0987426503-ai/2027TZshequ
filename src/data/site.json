@@ -1,0 +1,27 @@
+{
+  "site_id": "tizishequ-2027-hub",
+  "site_name": "2027梯子社区",
+  "site_tagline": "2027 机场推荐与稳定专线实测社区：高速机场榜单、三梯队稳健评级、单 GB 精算与客户端分流教程",
+  "domain": "2027tizishequ.top",
+  "base_url": "https://2027tizishequ.top",
+  "language": "zh-CN",
+  "default_year": 2027,
+  "edition_tag": "2027 社区版",
+  "data_updated_at": "2027-01-01",
+  "shuffle_seed": 202759,
+  "ui_meta": {
+    "nav_home_label": "首页",
+    "nav_ranking_label": "机场排行",
+    "hero_badge": "2027 实测选型社区",
+    "champion_heading": "#1 综合标杆推荐 · 环球梯",
+    "champion_subheading": "基于 2027 公开套餐价格、IEPL 专线底座与连续交付记录综合核算",
+    "disclosure_title": "中立测评原则与商业披露声明"
+  },
+  "disclosure": {
+    "neutrality_statement": "2027梯子社区严格依托各服务商公开发布的周期资费、流量配额、IEPL/IPLC 专线架构、加密协议栈及上线运营年份进行量化推演，客观呈现差异与适配边界。",
+    "affiliate_disclosure": "全站官方直达入口均附带合作伙伴识别参数，通过直达按钮完成订阅可能为本站带来维护分成，但所有评分权重、三梯队归属与排序逻辑均独立计算。",
+    "methodology_note": "在售家数、月付起步中位数、每 GB 折算成本、四维综合分及第一/二/三梯队归属均于静态编译期由同一份数据源自动生成。",
+    "no_fabrication_policy": "节点实时在线负载、设备并发限制以及流媒体和 AI 工具解锁情况，请一律以服务商官网面板最新公告与本地短周期月付实测体感为准。",
+    "footer_disclaimer": "本站仅提供公开网络传输方案的评测梳理、协议教程与选型参考，不直接提供或运营任何跨境代理接入服务。"
+  }
+}

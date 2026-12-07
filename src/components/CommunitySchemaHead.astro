@@ -1,0 +1,55 @@
+---
+import { siteMeta } from '../lib/community-store.ts';
+import { getPrimaryOrigin } from '../lib/site-origin.ts';
+import type { CrumbLink, SchemaObject } from '../types/community.ts';
+
+interface Props {
+  breadcrumbs?: CrumbLink[];
+  schemas?: SchemaObject[];
+  pageUrl: string;
+}
+
+const { breadcrumbs = [], schemas = [], pageUrl } = Astro.props;
+const origin = getPrimaryOrigin().replace(/\/$/, '');
+
+const baseSchemas: SchemaObject[] = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: siteMeta.site_name,
+    url: `${origin}/`,
+    description: siteMeta.site_tagline,
+    inLanguage: siteMeta.language,
+    potentialAction: {
+      '@type': 'SearchAction',
+      target: `${origin}/search/?q={search_term_string}`,
+      'query-input': 'required name=search_term_string',
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: siteMeta.site_name,
+    url: `${origin}/`,
+  },
+];
+
+if (breadcrumbs.length > 0) {
+  baseSchemas.push({
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumbs.map((crumb, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: crumb.label,
+      item: crumb.href ? `${origin}${crumb.href}` : pageUrl,
+    })),
+  });
+}
+
+const allSchemas = [...baseSchemas, ...schemas];
+---
+
+{allSchemas.map((schema) => (
+  <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+))}

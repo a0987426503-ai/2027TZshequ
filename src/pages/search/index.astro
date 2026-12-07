@@ -1,0 +1,143 @@
+---
+import CommunityDisclosure from '../../components/CommunityDisclosure.astro';
+import CommunityTriShell from '../../layouts/CommunityTriShell.astro';
+import { siteMeta } from '../../lib/community-store.ts';
+import type { CrumbLink, PageAnchor } from '../../types/community.ts';
+
+const pageTitle = `2027梯子社区站内检索：快速查找机场品牌、优惠码与教程 · ${siteMeta.site_name}`;
+const pageDescription =
+  '支持通过服务商名称、传输协议、优惠码或客户端名称在 2027梯子社区 全站范围内即时筛选匹配结果。';
+
+const breadcrumbs: CrumbLink[] = [
+  { label: '首页', href: '/' },
+  { label: '站内检索' },
+];
+
+const anchorLinks: PageAnchor[] = [
+  { id: 'search-box', label: '全站方案即时检索' },
+];
+---
+
+<CommunityTriShell
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath="/search/"
+  breadcrumbs={breadcrumbs}
+  anchorLinks={anchorLinks}
+  noindex={true}
+>
+  <section id="search-box" class="scroll-mt-20 rounded-2xl border border-[#DCE1EA] bg-[#F4F5F7] p-6 space-y-4">
+    <h1 class="text-2xl font-extrabold tracking-tight text-[#141923] sm:text-3xl">
+      2027梯子社区全站方案与教程快速检索
+    </h1>
+    <div class="flex flex-wrap gap-2">
+      <input
+        id="sq-page-search-input"
+        type="search"
+        placeholder="输入品牌（如 环球梯）、协议（VLESS / Trojan）、客户端或关键字"
+        class="flex-1 min-w-[220px] rounded-xl border border-[#DCE1EA] bg-white px-4 py-2.5 text-sm text-[#141923] focus:border-[#2B4593] focus:outline-none"
+      />
+      <button
+        id="sq-page-search-btn"
+        type="button"
+        class="cursor-pointer rounded-xl bg-[#2B4593] px-5 py-2.5 text-xs font-extrabold text-white whitespace-nowrap hover:bg-[#1E326E]"
+      >
+        立即检索
+      </button>
+    </div>
+
+    <div class="flex flex-wrap gap-2 text-xs">
+      <span class="text-[#647084] whitespace-nowrap">热搜词：</span>
+      {['环球梯', 'IEPL', 'VLESS', 'Trojan', '不限时', 'Clash', '小火箭', '晚高峰'].map((kw) => (
+        <button
+          type="button"
+          data-quick-kw={kw}
+          class="cursor-pointer rounded-lg border border-[#DCE1EA] bg-white px-2.5 py-1 font-semibold text-[#3B4454] whitespace-nowrap hover:border-[#2B4593] hover:text-[#2B4593]"
+        >
+          {kw}
+        </button>
+      ))}
+    </div>
+  </section>
+
+  <section class="space-y-3">
+    <div id="sq-search-status" class="text-xs font-bold text-[#647084]">
+      正在加载全站索引数据...
+    </div>
+    <div id="sq-search-results" class="grid gap-3 md:grid-cols-2"></div>
+  </section>
+
+  <CommunityDisclosure />
+
+  <script is:inline>
+    (() => {
+      const input = document.getElementById('sq-page-search-input');
+      const btn = document.getElementById('sq-page-search-btn');
+      const status = document.getElementById('sq-search-status');
+      const results = document.getElementById('sq-search-results');
+      if (!input || !status || !results) return;
+
+      let flatItems = [];
+
+      function render(q) {
+        const query = (q || '').trim().toLowerCase();
+        const matched = query
+          ? flatItems.filter((item) =>
+              `${item.title} ${item.keywords} ${item.summary}`.toLowerCase().includes(query),
+            )
+          : flatItems.slice(0, 12);
+
+        status.textContent = query
+          ? `关键词 “${q.trim()}” 共匹配到 ${matched.length} 条结果`
+          : `共索引 ${flatItems.length} 条记录，以下展示推荐快捷入口：`;
+
+        results.innerHTML = '';
+        if (matched.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'rounded-xl border border-[#DCE1EA] bg-[#F4F5F7] p-4 text-xs text-[#3B4454]';
+          empty.textContent = '未匹配到直接结果，建议换用“专线”、“月付”、“VLESS”或客户端名称重试。';
+          results.appendChild(empty);
+          return;
+        }
+
+        matched.slice(0, 30).forEach((item) => {
+          const card = document.createElement('a');
+          card.href = item.url;
+          card.className = 'block rounded-xl border border-[#DCE1EA] bg-white p-4 space-y-1.5 transition-colors hover:border-[#2B4593]';
+          const badge = item.type === 'provider' ? '服务商评测' : item.type === 'topic' ? '场景专题' : '干货文章';
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span class="rounded bg-[#EDF2FC] px-2 py-0.5 font-bold text-[#2B4593] whitespace-nowrap">${badge}</span>
+            </div>
+            <div class="text-sm font-extrabold text-[#141923]">${item.title}</div>
+            <p class="text-xs text-[#647084] line-clamp-2">${item.summary}</p>
+          `;
+          results.appendChild(card);
+        });
+      }
+
+      fetch('/search-index.json')
+        .then((r) => r.json())
+        .then((data) => {
+          flatItems = [...(data.providers || []), ...(data.topics || []), ...(data.articles || [])];
+          const params = new URLSearchParams(window.location.search);
+          const initial = params.get('q') || '';
+          input.value = initial;
+          render(initial);
+        })
+        .catch(() => {
+          status.textContent = '索引暂未加载，请刷新页面后重试。';
+        });
+
+      btn?.addEventListener('click', () => render(input.value));
+      input.addEventListener('input', () => render(input.value));
+      document.querySelectorAll('[data-quick-kw]').forEach((el) => {
+        el.addEventListener('click', () => {
+          const kw = el.getAttribute('data-quick-kw') || '';
+          input.value = kw;
+          render(kw);
+        });
+      });
+    })();
+  </script>
+</CommunityTriShell>

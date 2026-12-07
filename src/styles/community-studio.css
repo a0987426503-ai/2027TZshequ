@@ -1,0 +1,85 @@
+@import "tailwindcss";
+
+:root {
+  /* 2027梯子社区专属双极性色系：纯昼白画布 × 柔雾云灰卡片 × 深炭石墨左轨 × 宝石靛蓝 & 翠碧青玉 */
+  --sq-canvas: #ffffff;
+  --sq-card: #f4f5f7;
+  --sq-band: #eaecef;
+  --sq-border: #dce1ea;
+  --sq-border-strong: #bfc7d5;
+
+  --sq-ink: #141923;
+  --sq-ink-sub: #3b4454;
+  --sq-ink-muted: #647084;
+
+  /* 左侧垂直导航深炭石墨区 */
+  --sq-rail-bg: #151922;
+  --sq-rail-panel: #1f2533;
+  --sq-rail-hover: #283042;
+  --sq-rail-border: #2d3548;
+  --sq-rail-ink: #f1f4f9;
+  --sq-rail-muted: #9aa5b8;
+
+  /* 主色：深宝石靛蓝 Sapphire-Indigo */
+  --sq-indigo: #2b4593;
+  --sq-indigo-deep: #1e326e;
+  --sq-indigo-soft: #edf2fc;
+  --sq-indigo-line: #c8d6f5;
+
+  /* 强调色：孔雀翠玉 Sea-Verdigris Jade */
+  --sq-jade: #0e8a7d;
+  --sq-jade-deep: #0a6b61;
+  --sq-jade-soft: #eaf7f5;
+  --sq-jade-line: #a9e3dc;
+
+  /* 三梯队分级色板 */
+  --sq-tier1-bg: #e9f7f3;
+  --sq-tier1-fg: #0b6b56;
+  --sq-tier1-line: #a5e0cf;
+
+  --sq-tier2-bg: #eef2fc;
+  --sq-tier2-fg: #2b4593;
+  --sq-tier2-line: #c6d5f8;
+
+  --sq-tier3-bg: #fdf4ec;
+  --sq-tier3-fg: #9c4e12;
+  --sq-tier3-line: #f3d2b3;
+}
+
+@layer base {
+  html {
+    background-color: var(--sq-canvas);
+    color: var(--sq-ink);
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI",
+      system-ui, -apple-system, sans-serif;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--sq-canvas);
+    color: var(--sq-ink);
+  }
+
+  ::selection {
+    background-color: #dbeafe;
+    color: #1e326e;
+  }
+}
+
+.community-grid-dots {
+  background-image: radial-gradient(#dce1ea 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+.rail-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+
+.rail-scroll::-webkit-scrollbar-thumb {
+  background-color: #2d3548;
+  border-radius: 9999px;
+}

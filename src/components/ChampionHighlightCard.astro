@@ -1,0 +1,87 @@
+---
+import AffiliateLink from './AffiliateLink.astro';
+import { championEntry } from '../lib/tier-ranking-engine.ts';
+import { formatUnitGb, formatYuan } from '../lib/format-helpers.ts';
+import { siteMeta } from '../lib/community-store.ts';
+---
+
+<aside
+  aria-label="首席推荐标杆"
+  class="flex flex-col justify-between rounded-2xl border border-[#1E326E] bg-[#1E326E] p-5 sm:p-6 text-white shadow-sm"
+>
+  <div class="space-y-4">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <span class="inline-flex items-center gap-1.5 rounded-full bg-[#0E8A7D] px-3 py-1 text-[11px] font-bold text-white whitespace-nowrap">
+        {siteMeta.ui_meta.champion_heading}
+      </span>
+      <span class="rounded-full border border-white/25 bg-white/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#D6E4FF] whitespace-nowrap">
+        {championEntry.tierName}
+      </span>
+    </div>
+
+    <div class="space-y-1.5">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 class="text-2xl font-extrabold tracking-tight text-white">
+          {championEntry.provider.name}
+        </h2>
+        <span class="font-mono text-sm font-extrabold text-[#7EE8D8] whitespace-nowrap">
+          综合评分 {championEntry.scoreTotal.toFixed(1)}
+        </span>
+      </div>
+      <p class="text-xs leading-relaxed text-[#D8E2FA]">
+        {siteMeta.ui_meta.champion_subheading}。{championEntry.provider.plans_summary}。
+      </p>
+    </div>
+
+    <div class="grid grid-cols-2 gap-2.5 text-xs">
+      <div class="rounded-xl border border-white/15 bg-white/10 px-3 py-2.5">
+        <div class="text-[11px] text-[#C5D5F7] whitespace-nowrap">月付门槛</div>
+        <div class="mt-0.5 font-mono text-sm font-extrabold text-white whitespace-nowrap">
+          {formatYuan(championEntry.entryMonthlyPrice)}
+        </div>
+      </div>
+      <div class="rounded-xl border border-white/15 bg-white/10 px-3 py-2.5">
+        <div class="text-[11px] text-[#C5D5F7] whitespace-nowrap">单 GB 成本</div>
+        <div class="mt-0.5 font-mono text-sm font-extrabold text-white whitespace-nowrap">
+          {formatUnitGb(championEntry.bestMonthlyUnitCost)}
+        </div>
+      </div>
+      <div class="rounded-xl border border-white/15 bg-white/10 px-3 py-2.5">
+        <div class="text-[11px] text-[#C5D5F7] whitespace-nowrap">传输底座</div>
+        <div class="mt-0.5 font-bold text-white whitespace-nowrap">
+          {championEntry.lineLabel}
+        </div>
+      </div>
+      <div class="rounded-xl border border-white/15 bg-white/10 px-3 py-2.5">
+        <div class="text-[11px] text-[#C5D5F7] whitespace-nowrap">协议与优惠</div>
+        <div class="mt-0.5 flex items-center gap-1.5">
+          <span class="font-bold text-white whitespace-nowrap">{championEntry.provider.protocols_raw}</span>
+          {championEntry.provider.promo_code && (
+            <button
+              type="button"
+              data-copy-code={championEntry.provider.promo_code}
+              class="cursor-pointer rounded bg-[#0E8A7D] px-1.5 py-0.5 font-mono text-[10px] font-bold text-white whitespace-nowrap hover:bg-[#14A394]"
+              title="点击复制优惠码"
+            >
+              码 {championEntry.provider.promo_code}
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-5 flex flex-wrap items-center gap-2.5 border-t border-white/15 pt-4">
+    <AffiliateLink
+      href={championEntry.provider.affiliate_url}
+      label={`前往 ${championEntry.provider.name} 官网`}
+      class="flex-1 rounded-xl bg-[#0E8A7D] px-4 py-2.5 text-xs font-extrabold text-white transition-colors hover:bg-[#0A6B61]"
+    />
+    <a
+      href={`/reviews/${championEntry.provider.slug}/`}
+      class="inline-flex items-center justify-center rounded-xl border border-white/30 bg-white/10 px-3.5 py-2.5 text-xs font-bold text-white whitespace-nowrap transition-colors hover:bg-white/20"
+    >
+      查看深度评测
+    </a>
+  </div>
+</aside>

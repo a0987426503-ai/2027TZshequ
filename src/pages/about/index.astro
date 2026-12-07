@@ -1,0 +1,62 @@
+---
+import CommunityDisclosure from '../../components/CommunityDisclosure.astro';
+import CommunityTriShell from '../../layouts/CommunityTriShell.astro';
+import { siteMeta } from '../../lib/community-store.ts';
+import { getCommunitySummary } from '../../lib/tier-ranking-engine.ts';
+import type { CrumbLink, PageAnchor } from '../../types/community.ts';
+
+const summary = getCommunitySummary();
+const pageTitle = `关于 2027梯子社区：专注稳定机场评测与跨境选型指南 · ${siteMeta.site_name}`;
+const pageDescription =
+  '了解 2027梯子社区 的建站初衷、中立核算原则、24 篇纯干货知识库维护理念以及 2027 年全站数据统一管理标准。';
+
+const breadcrumbs: CrumbLink[] = [
+  { label: '首页', href: '/' },
+  { label: '关于社区' },
+];
+
+const anchorLinks: PageAnchor[] = [
+  { id: 'about-mission', label: '社区定位与初衷' },
+  { id: 'about-scope', label: '站点结构与服务范围' },
+];
+---
+
+<CommunityTriShell
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath="/about/"
+  breadcrumbs={breadcrumbs}
+  anchorLinks={anchorLinks}
+>
+  <section id="about-mission" class="scroll-mt-20 rounded-2xl border border-[#DCE1EA] bg-[#F4F5F7] p-6 space-y-3">
+    <span class="rounded-full bg-[#2B4593] px-3 py-1 text-xs font-bold text-white whitespace-nowrap">
+      关于 {siteMeta.site_name}
+    </span>
+    <h1 class="text-2xl font-extrabold tracking-tight text-[#141923] sm:text-3xl">
+      关于 2027梯子社区：回归公开真实参数与工程化选型体验
+    </h1>
+    <p class="text-sm leading-relaxed text-[#3B4454]">
+      面对纷繁复杂的跨境网络评测信息，{siteMeta.site_name} 致力于剔除夸大宣传与单一瞬时测速噪音，基于公开可查的套餐定价、IEPL/IPLC 专线架构、现代协议支持与连续运维年限，为开发者、研究者与日常办公人群搭建可信赖的选型参照社区。
+    </p>
+  </section>
+
+  <section id="about-scope" class="scroll-mt-20 rounded-2xl border border-[#DCE1EA] bg-white p-6 space-y-4">
+    <h2 class="text-lg font-extrabold text-[#141923]">站点覆盖范围与核心数据规模</h2>
+    <div class="grid gap-3 sm:grid-cols-3 text-xs">
+      <div class="rounded-xl border border-[#DCE1EA] bg-[#F4F5F7] p-4 space-y-1">
+        <div class="font-extrabold text-[#2B4593] whitespace-nowrap">{summary.totalBrands} 家服务商</div>
+        <p class="text-[#3B4454]">涵盖第一/二/三梯队代表品牌、独立深度评测与 15 组热门 1v1 对比。</p>
+      </div>
+      <div class="rounded-xl border border-[#DCE1EA] bg-[#F4F5F7] p-4 space-y-1">
+        <div class="font-extrabold text-[#0E8A7D] whitespace-nowrap">{summary.totalPlans} 档公开方案</div>
+        <p class="text-[#3B4454]">精确拆解月付、月重置年付、整年共享与不限时流量包的真实成本。</p>
+      </div>
+      <div class="rounded-xl border border-[#DCE1EA] bg-[#F4F5F7] p-4 space-y-1">
+        <div class="font-extrabold text-[#141923] whitespace-nowrap">24 篇纯干货文档</div>
+        <p class="text-[#3B4454]">包含 12 篇选型实战指南、6 篇全平台客户端教程与 6 篇高频排障手册。</p>
+      </div>
+    </div>
+  </section>
+
+  <CommunityDisclosure />
+</CommunityTriShell>

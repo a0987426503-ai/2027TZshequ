@@ -1,0 +1,89 @@
+---
+import CommunityDisclosure from '../../components/CommunityDisclosure.astro';
+import CommunityTriShell from '../../layouts/CommunityTriShell.astro';
+import { siteMeta } from '../../lib/community-store.ts';
+import type { CrumbLink, PageAnchor } from '../../types/community.ts';
+
+const pageTitle = `2027 机场推荐评测标准与评分权重方法论 · ${siteMeta.site_name}`;
+const pageDescription =
+  '公开透明阐释 2027梯子社区 的四维量化评分权重、第一/二/三梯队划分准绳、价格折算规则以及拒绝虚构主观测试截图的中立评估纪律。';
+
+const breadcrumbs: CrumbLink[] = [
+  { label: '首页', href: '/' },
+  { label: '评测评分标准' },
+];
+
+const anchorLinks: PageAnchor[] = [
+  { id: 'meth-weights', label: '四维评分权重公式' },
+  { id: 'meth-tiers', label: '三梯队划分规则' },
+  { id: 'meth-pricing', label: '资费与周期折算口径' },
+];
+---
+
+<CommunityTriShell
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath="/methodology/"
+  breadcrumbs={breadcrumbs}
+  anchorLinks={anchorLinks}
+>
+  <section class="rounded-2xl border border-[#DCE1EA] bg-[#F4F5F7] p-6 space-y-3">
+    <span class="rounded-full bg-[#2B4593] px-3 py-1 text-xs font-bold text-white whitespace-nowrap">
+      公开方法论
+    </span>
+    <h1 class="text-2xl font-extrabold tracking-tight text-[#141923] sm:text-3xl">
+      2027梯子社区评测方法论：四维权重、三梯队分级与资费精算口径
+    </h1>
+    <p class="text-sm leading-relaxed text-[#3B4454]">
+      全站所有得分、排行榜顺位与梯队归属均在静态编译期间从同一份公开核验数据源实时演算生成，绝不夹杂主观测速造假截图。
+    </p>
+  </section>
+
+  <section id="meth-weights" class="scroll-mt-20 rounded-2xl border border-[#DCE1EA] bg-white p-6 space-y-4">
+    <h2 class="text-lg font-extrabold text-[#141923]">一、四维百分制量化评分模型</h2>
+    <div class="grid gap-3 md:grid-cols-2 text-xs">
+      <div class="rounded-xl border border-[#DCE1EA] bg-[#F4F5F7] p-4 space-y-1.5">
+        <div class="font-extrabold text-[#0E8A7D]">1. 专线物理底座（权重 34%）</div>
+        <p class="leading-relaxed text-[#3B4454]">
+          优先采纳标明部署 IEPL 或 IPLC 跨境企业专线架构的服务商，其次考量 BGP 智能多线融合与官网实时弹性专线架构。
+        </p>
+      </div>
+      <div class="rounded-xl border border-[#DCE1EA] bg-[#F4F5F7] p-4 space-y-1.5">
+        <div class="font-extrabold text-[#2B4593]">2. 现代协议生态（权重 26%）</div>
+        <p class="leading-relaxed text-[#3B4454]">
+          评估对 VLESS、Trojan 与现代弱网抗丢包协议的原生兼容度，兼顾桌面、苹果生态及主流开源路由内核开箱体验。
+        </p>
+      </div>
+      <div class="rounded-xl border border-[#DCE1EA] bg-[#F4F5F7] p-4 space-y-1.5">
+        <div class="font-extrabold text-[#141923]">3. 跨周期运维年限（权重 22%）</div>
+        <p class="leading-relaxed text-[#3B4454]">
+          核对各家服务商公开上线年份与跨年度连续交付表现，经受住长周期路线波动考验的老牌机场获得更高稳健分。
+        </p>
+      </div>
+      <div class="rounded-xl border border-[#DCE1EA] bg-[#F4F5F7] p-4 space-y-1.5">
+        <div class="font-extrabold text-[#0E8A7D]">4. 资费与规则透明（权重 18%）</div>
+        <p class="leading-relaxed text-[#3B4454]">
+          考察是否具备清晰明码标注的入门月付门槛、多周期套餐阶梯以及长期有效的优惠码支持。
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section id="meth-tiers" class="scroll-mt-20 rounded-2xl border border-[#DCE1EA] bg-white p-6 space-y-3">
+    <h2 class="text-lg font-extrabold text-[#141923]">二、第一 / 第二 / 第三梯队归属标准</h2>
+    <ul class="space-y-2 text-xs leading-relaxed text-[#3B4454]">
+      <li><strong class="text-[#0B6B56]">第一梯队 · 稳健标杆优选（8家）：</strong>综合前八主力席位，全系配备 IEPL/IPLC 跨境专线且周期资费清晰透明。</li>
+      <li><strong class="text-[#2B4593]">第二梯队 · 均衡场景推荐（9家）：</strong>2022 至 2025 年持续运维至今的均衡方案，涵盖 BGP 多线融合、高配额大流量及一次性不限时包组合。</li>
+      <li><strong class="text-[#9C4E12]">第三梯队 · 新锐与实时弹性（3家）：</strong>2027 年新锐上线或采用官网实时动态调整弹性定价的品牌，适合轻量化月付试测与官网实时核验。</li>
+    </ul>
+  </section>
+
+  <section id="meth-pricing" class="scroll-mt-20 rounded-2xl border border-[#DCE1EA] bg-white p-6 space-y-3">
+    <h2 class="text-lg font-extrabold text-[#141923]">三、资费与流量周期严谨折算口径</h2>
+    <p class="text-xs leading-relaxed text-[#3B4454]">
+      1) 按月重置年付套餐以全年定价除以 12 折算月均花费，同时保留每月完整可用配额；2) 整年共享总量型年付套餐（如整年 70GB/年）严禁除以 12 虚构月均流量，按整年总额直接对照；3) 一次性不限时流量包仅统计单次购买投入与每 GB 成本，不作按月摊销；4) 如存在流量区间档位（如 30~50GB），折算单 GB 成本时严格按照保守下限核算。
+    </p>
+  </section>
+
+  <CommunityDisclosure />
+</CommunityTriShell>

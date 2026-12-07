@@ -1,0 +1,77 @@
+---
+import CommunityArticleBody from '../../components/CommunityArticleBody.astro';
+import CommunityDisclosure from '../../components/CommunityDisclosure.astro';
+import QuickSwitchPanel from '../../components/QuickSwitchPanel.astro';
+import CommunityTriShell from '../../layouts/CommunityTriShell.astro';
+import {
+  findIssueBySlug,
+  issueManuals,
+  siteMeta,
+} from '../../lib/community-store.ts';
+import { getShortArticleLabel } from '../../lib/format-helpers.ts';
+import { getPrimaryOrigin } from '../../lib/site-origin.ts';
+import type { CrumbLink, PageAnchor } from '../../types/community.ts';
+
+export function getStaticPaths() {
+  return issueManuals.map((i) => ({
+    params: { slug: i.slug },
+    props: { slug: i.slug },
+  }));
+}
+
+const { slug } = Astro.props;
+const doc = findIssueBySlug(slug) ?? issueManuals[0];
+const origin = getPrimaryOrigin().replace(/\/$/, '');
+
+const breadcrumbs: CrumbLink[] = [
+  { label: '首页', href: '/' },
+  { label: '高频排障手册', href: '/issues/' },
+  { label: getShortArticleLabel(doc.slug, doc.title) },
+];
+
+const anchorLinks: PageAnchor[] = [
+  ...doc.sections.map((s, idx) => ({ id: `art-sec-${idx + 1}`, label: s.heading })),
+  ...(doc.faq.length > 0 ? [{ id: 'art-faq', label: '常见问题答疑' }] : []),
+];
+
+const schemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'HowTo',
+    name: doc.title,
+    description: doc.summary,
+    url: `${origin}/issues/${doc.slug}/`,
+  },
+];
+---
+
+<CommunityTriShell
+  title={`${doc.title} · ${siteMeta.site_name}`}
+  description={doc.summary}
+  canonicalPath={`/issues/${doc.slug}/`}
+  ogType="article"
+  breadcrumbs={breadcrumbs}
+  anchorLinks={anchorLinks}
+  schemas={schemas}
+>
+  <CommunityArticleBody article={doc} />
+
+  <section class="rounded-2xl border border-[#DCE1EA] bg-[#F4F5F7] p-5 space-y-3">
+    <h2 class="text-sm font-extrabold text-[#141923]">更多排障排雷文档</h2>
+    <div class="flex flex-wrap gap-2">
+      {issueManuals
+        .filter((i) => i.slug !== doc.slug)
+        .map((i) => (
+          <a
+            href={`/issues/${i.slug}/`}
+            class="rounded-lg border border-[#DCE1EA] bg-white px-3 py-1.5 text-xs font-semibold text-[#3B4454] whitespace-nowrap hover:border-[#2B4593] hover:text-[#2B4593]"
+          >
+            {getShortArticleLabel(i.slug, i.title)}
+          </a>
+        ))}
+    </div>
+  </section>
+
+  <QuickSwitchPanel />
+  <CommunityDisclosure />
+</CommunityTriShell>

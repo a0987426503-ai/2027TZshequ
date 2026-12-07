@@ -1,0 +1,138 @@
+---
+import AffiliateLink from '../../components/AffiliateLink.astro';
+import CommunityDisclosure from '../../components/CommunityDisclosure.astro';
+import CommunityTriShell from '../../layouts/CommunityTriShell.astro';
+import { rawPlans, siteMeta } from '../../lib/community-store.ts';
+import { formatUnitGb, formatYuan } from '../../lib/format-helpers.ts';
+import { evaluatedCatalog, getCommunitySummary } from '../../lib/tier-ranking-engine.ts';
+import type { CrumbLink, PageAnchor } from '../../types/community.ts';
+
+const summary = getCommunitySummary();
+const pageTitle = `2027 机场套餐资费与单 GB 成本精算对比：57 档月付、年付与不限时精选 · ${siteMeta.site_name}`;
+const pageDescription =
+  '汇集 2027 年 20 家靠谱机场共 57 档公开套餐的周期价格、流量重置口径、年付折合月均及每 GB 折算单价，助你精准避开整年共享误区选出高性价比机场。';
+
+const breadcrumbs: CrumbLink[] = [
+  { label: '首页', href: '/' },
+  { label: '套餐资费对比' },
+];
+
+const anchorLinks: PageAnchor[] = [
+  { id: 'db-stats', label: '资费分布核心指标' },
+  { id: 'db-plans-table', label: `全部 ${rawPlans.length} 档套餐明细` },
+];
+
+const brandMap = new Map(evaluatedCatalog.map((e) => [e.provider.id, e]));
+---
+
+<CommunityTriShell
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath="/database/"
+  breadcrumbs={breadcrumbs}
+  anchorLinks={anchorLinks}
+>
+  <section id="db-stats" class="scroll-mt-20 rounded-2xl border border-[#DCE1EA] bg-[#F4F5F7] p-6 space-y-4">
+    <div class="space-y-2">
+      <span class="rounded-full bg-[#2B4593] px-3 py-1 text-xs font-bold text-white whitespace-nowrap">
+        57 档公开套餐精算
+      </span>
+      <h1 class="text-2xl font-extrabold tracking-tight text-[#141923] sm:text-3xl">
+        2027 机场推荐套餐资费对比库：月付门槛、年付折合与单 GB 成本精算
+      </h1>
+      <p class="text-sm leading-relaxed text-[#3B4454]">
+        严格区分按月重置与整年共享总额两类年度口径，并对不限时按量套餐仅统计单次购买与每 GB 成本，确保每一项对比数字真实可核验。
+      </p>
+    </div>
+
+    <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="rounded-xl border border-[#DCE1EA] bg-white p-4">
+        <div class="text-xs text-[#647084] whitespace-nowrap">收录公开套餐总数</div>
+        <div class="mt-1 font-mono text-lg font-extrabold text-[#141923] whitespace-nowrap">{summary.totalPlans} 档</div>
+      </div>
+      <div class="rounded-xl border border-[#DCE1EA] bg-white p-4">
+        <div class="text-xs text-[#647084] whitespace-nowrap">入门月付中位数</div>
+        <div class="mt-1 font-mono text-lg font-extrabold text-[#2B4593] whitespace-nowrap">{formatYuan(summary.medianMonthlyPrice)}</div>
+      </div>
+      <div class="rounded-xl border border-[#DCE1EA] bg-white p-4">
+        <div class="text-xs text-[#647084] whitespace-nowrap">最低月重置年付折合</div>
+        <div class="mt-1 font-mono text-lg font-extrabold text-[#0E8A7D] whitespace-nowrap">
+          {summary.lowestAnnualEquiv ? `${summary.lowestAnnualEquiv.toFixed(2)} 元/月` : '以官网为准'}
+        </div>
+      </div>
+      <div class="rounded-xl border border-[#DCE1EA] bg-white p-4">
+        <div class="text-xs text-[#647084] whitespace-nowrap">支持不限时流量包品牌</div>
+        <div class="mt-1 font-mono text-lg font-extrabold text-[#141923] whitespace-nowrap">{summary.oneTimeBrandCount} 家</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="db-plans-table" class="scroll-mt-20 rounded-2xl border border-[#DCE1EA] bg-white p-5 sm:p-6 space-y-4">
+    <h2 class="text-lg font-extrabold text-[#141923]">全部 {rawPlans.length} 档公开套餐周期与单位成本明细</h2>
+    <div class="overflow-x-auto rounded-xl border border-[#DCE1EA]">
+      <table class="w-full min-w-[820px] border-collapse text-left text-xs">
+        <thead>
+          <tr class="bg-[#F4F5F7] text-[#141923]">
+            <th class="border-b border-[#DCE1EA] px-3.5 py-3 font-extrabold whitespace-nowrap">所属品牌</th>
+            <th class="border-b border-[#DCE1EA] px-3.5 py-3 font-extrabold whitespace-nowrap">套餐名称</th>
+            <th class="border-b border-[#DCE1EA] px-3.5 py-3 font-extrabold whitespace-nowrap">计费周期</th>
+            <th class="border-b border-[#DCE1EA] px-3.5 py-3 font-extrabold whitespace-nowrap">定价</th>
+            <th class="border-b border-[#DCE1EA] px-3.5 py-3 font-extrabold whitespace-nowrap">流量配额</th>
+            <th class="border-b border-[#DCE1EA] px-3.5 py-3 font-extrabold whitespace-nowrap">折合单 GB</th>
+            <th class="border-b border-[#DCE1EA] px-3.5 py-3 font-extrabold text-right whitespace-nowrap">直达</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[#EAECEF]">
+          {rawPlans.map((plan) => {
+            const ev = brandMap.get(plan.brand_id);
+            const unitCost =
+              plan.data_period === 'monthly_reset' && plan.period === 'year'
+                ? plan.price / (plan.data_gb * 12)
+                : plan.data_gb > 0
+                  ? plan.price / plan.data_gb
+                  : null;
+            const periodLabel =
+              plan.period === 'month'
+                ? '按月订阅'
+                : plan.period === 'year'
+                  ? plan.data_period === 'annual_total'
+                    ? '整年共享总额'
+                    : '年付按月重置'
+                  : '一次性不限时';
+            return (
+              <tr class="hover:bg-[#F9FAFB]">
+                <td class="px-3.5 py-2.5 font-bold whitespace-nowrap">
+                  {ev ? (
+                    <a href={`/reviews/${ev.provider.slug}/`} class="text-[#141923] hover:text-[#2B4593]">
+                      #{ev.effectiveRank} {ev.provider.name}
+                    </a>
+                  ) : (
+                    plan.brand_id
+                  )}
+                </td>
+                <td class="px-3.5 py-2.5 text-[#141923] font-semibold whitespace-nowrap">{plan.name}</td>
+                <td class="px-3.5 py-2.5 text-[#3B4454] whitespace-nowrap">{periodLabel}</td>
+                <td class="px-3.5 py-2.5 font-mono font-bold text-[#2B4593] whitespace-nowrap">{formatYuan(plan.price)}</td>
+                <td class="px-3.5 py-2.5 font-mono text-[#3B4454] whitespace-nowrap">
+                  {plan.data_gb} GB{plan.note ? ` (${plan.note})` : ''}
+                </td>
+                <td class="px-3.5 py-2.5 font-mono text-[#0E8A7D] whitespace-nowrap">{formatUnitGb(unitCost)}</td>
+                <td class="px-3.5 py-2.5 text-right whitespace-nowrap">
+                  {ev && (
+                    <AffiliateLink
+                      href={ev.provider.affiliate_url}
+                      label="官网"
+                      class="rounded bg-[#2B4593] px-2.5 py-1 text-[11px] font-bold text-white hover:bg-[#1E326E]"
+                    />
+                  )}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <CommunityDisclosure />
+</CommunityTriShell>

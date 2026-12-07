@@ -1,0 +1,177 @@
+---
+import AffiliateLink from '../../components/AffiliateLink.astro';
+import CommunityDisclosure from '../../components/CommunityDisclosure.astro';
+import CommunityTriShell from '../../layouts/CommunityTriShell.astro';
+import { siteMeta } from '../../lib/community-store.ts';
+import { formatUnitGb, formatYuan } from '../../lib/format-helpers.ts';
+import { evaluatedCatalog, getSixBoards } from '../../lib/tier-ranking-engine.ts';
+import type { CrumbLink, PageAnchor } from '../../types/community.ts';
+
+const boards = getSixBoards();
+const pageTitle = `2027 机场排行榜：六维实测优选与稳定专线梯子排名 · ${siteMeta.site_name}`;
+const pageDescription =
+  '2027 机场推荐权威排行榜：按综合实力、IEPL/IPLC 专线稳定性、低门槛月付性价比、单 GB 成本精算、大流量与跨周期老牌六大维度独立排序，环球梯连续位居榜首。';
+
+const breadcrumbs: CrumbLink[] = [
+  { label: '首页', href: '/' },
+  { label: '机场排行' },
+];
+
+const anchorLinks: PageAnchor[] = [
+  ...boards.map((b) => ({ id: `board-${b.key}`, label: b.title })),
+  { id: 'full-rank-table', label: '20 家综合排位总表' },
+];
+---
+
+<CommunityTriShell
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath="/ranking/"
+  breadcrumbs={breadcrumbs}
+  anchorLinks={anchorLinks}
+>
+  <section class="rounded-2xl border border-[#DCE1EA] bg-[#F4F5F7] p-6 space-y-3">
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="rounded-full bg-[#2B4593] px-3 py-1 text-xs font-bold text-white whitespace-nowrap">
+        2027 机场排行中心
+      </span>
+      <span class="rounded-full border border-[#A5E0CF] bg-[#E9F7F3] px-3 py-1 text-xs font-bold text-[#0B6B56] whitespace-nowrap">
+        六维实时核算
+      </span>
+    </div>
+    <h1 class="text-2xl font-extrabold tracking-tight text-[#141923] sm:text-3xl">
+      2027 机场排行榜：稳定专线、低价月付与高性价比老牌梯子六维总榜
+    </h1>
+    <p class="text-sm leading-relaxed text-[#3B4454]">
+      结合 <strong>机场推荐 2027</strong> 常见选型侧重，将 {evaluatedCatalog.length} 家在售品牌拆分为六张侧重各异的专项排行，帮助新手试错、长持降本与大流量办公人群快速锁定第一梯队及同档首选。
+    </p>
+  </section>
+
+  <section class="grid gap-5 lg:grid-cols-2">
+    {boards.map((board) => (
+      <div
+        id={`board-${board.key}`}
+        class="scroll-mt-20 rounded-2xl border border-[#DCE1EA] bg-white p-5 space-y-3.5"
+      >
+        <div class="flex items-start justify-between gap-3 border-b border-[#EAECEF] pb-3">
+          <div>
+            <h2 class="text-base font-extrabold text-[#141923]">{board.title}</h2>
+            <p class="mt-0.5 text-xs text-[#647084]">{board.subtitle}</p>
+          </div>
+          <span class="rounded-lg bg-[#EDF2FC] px-2.5 py-1 font-mono text-[11px] font-bold text-[#2B4593] whitespace-nowrap">
+            Top 8
+          </span>
+        </div>
+
+        <ol class="space-y-2 text-xs">
+          {board.items.slice(0, 8).map((item, idx) => (
+            <li class="flex items-center justify-between gap-2 rounded-xl border border-[#DCE1EA] bg-[#F4F5F7] px-3.5 py-2.5">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span
+                  class={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded font-mono text-[11px] font-extrabold whitespace-nowrap ${
+                    idx === 0
+                      ? 'bg-[#0E8A7D] text-white'
+                      : idx < 3
+                        ? 'bg-[#2B4593] text-white'
+                        : 'bg-[#DCE1EA] text-[#141923]'
+                  }`}
+                >
+                  {idx + 1}
+                </span>
+                <a
+                  href={`/reviews/${item.provider.slug}/`}
+                  class="font-extrabold text-[#141923] whitespace-nowrap hover:text-[#2B4593]"
+                >
+                  {item.provider.name}
+                </a>
+                <span class="hidden sm:inline-block truncate text-[11px] text-[#647084]">
+                  {item.lineLabel}
+                </span>
+              </div>
+
+              <div class="flex shrink-0 items-center gap-2">
+                <span class="font-mono font-bold text-[#2B4593] whitespace-nowrap">
+                  {formatYuan(item.entryMonthlyPrice)}
+                </span>
+                <AffiliateLink
+                  href={item.provider.affiliate_url}
+                  label="官网"
+                  class="rounded bg-[#2B4593] px-2 py-0.5 text-[11px] font-bold text-white hover:bg-[#1E326E]"
+                />
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    ))}
+  </section>
+
+  <section id="full-rank-table" class="scroll-mt-20 rounded-2xl border border-[#DCE1EA] bg-white p-5 sm:p-6 space-y-4">
+    <h2 class="text-lg font-extrabold text-[#141923]">
+      全部 {evaluatedCatalog.length} 家机场综合评分与梯队排序表
+    </h2>
+    <div class="overflow-x-auto rounded-xl border border-[#DCE1EA]">
+      <table class="w-full min-w-[840px] border-collapse text-left text-xs">
+        <thead>
+          <tr class="bg-[#F4F5F7] text-[#141923]">
+            <th class="border-b border-[#DCE1EA] px-3.5 py-3 font-extrabold whitespace-nowrap">名次</th>
+            <th class="border-b border-[#DCE1EA] px-3.5 py-3 font-extrabold whitespace-nowrap">品牌与梯队</th>
+            <th class="border-b border-[#DCE1EA] px-3.5 py-3 font-extrabold whitespace-nowrap">综合评分</th>
+            <th class="border-b border-[#DCE1EA] px-3.5 py-3 font-extrabold whitespace-nowrap">专线与协议</th>
+            <th class="border-b border-[#DCE1EA] px-3.5 py-3 font-extrabold whitespace-nowrap">起步月付</th>
+            <th class="border-b border-[#DCE1EA] px-3.5 py-3 font-extrabold whitespace-nowrap">单 GB 成本</th>
+            <th class="border-b border-[#DCE1EA] px-3.5 py-3 font-extrabold text-right whitespace-nowrap">操作</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[#EAECEF]">
+          {evaluatedCatalog.map((item) => (
+            <tr class="hover:bg-[#F9FAFB]">
+              <td class="px-3.5 py-3 font-mono font-extrabold text-[#141923] whitespace-nowrap">
+                #{item.effectiveRank}
+              </td>
+              <td class="px-3.5 py-3">
+                <div class="flex items-center gap-2">
+                  <a
+                    href={`/reviews/${item.provider.slug}/`}
+                    class="font-extrabold text-[#141923] whitespace-nowrap hover:text-[#2B4593]"
+                  >
+                    {item.provider.name}
+                  </a>
+                  <span class="rounded-full border border-[#DCE1EA] bg-[#F4F5F7] px-2 py-0.5 text-[10px] font-bold text-[#3B4454] whitespace-nowrap">
+                    {item.tierCode === 'tier_one' ? '第一梯队' : item.tierCode === 'tier_two' ? '第二梯队' : '第三梯队'}
+                  </span>
+                </div>
+              </td>
+              <td class="px-3.5 py-3 font-mono font-extrabold text-[#0E8A7D] whitespace-nowrap">
+                {item.scoreTotal.toFixed(1)}
+              </td>
+              <td class="px-3.5 py-3 text-[#3B4454] whitespace-nowrap">
+                {item.lineLabel} · {item.provider.protocols_raw}
+              </td>
+              <td class="px-3.5 py-3 font-mono font-bold text-[#2B4593] whitespace-nowrap">
+                {formatYuan(item.entryMonthlyPrice)}
+              </td>
+              <td class="px-3.5 py-3 font-mono text-[#3B4454] whitespace-nowrap">
+                {formatUnitGb(item.bestMonthlyUnitCost)}
+              </td>
+              <td class="px-3.5 py-3 text-right whitespace-nowrap">
+                <div class="inline-flex items-center gap-2">
+                  <a href={`/reviews/${item.provider.slug}/`} class="font-bold text-[#2B4593] whitespace-nowrap hover:underline">
+                    评测
+                  </a>
+                  <AffiliateLink
+                    href={item.provider.affiliate_url}
+                    label="直达"
+                    class="rounded-md bg-[#2B4593] px-2.5 py-1 text-[11px] font-bold text-white hover:bg-[#1E326E]"
+                  />
+                </div>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <CommunityDisclosure />
+</CommunityTriShell>

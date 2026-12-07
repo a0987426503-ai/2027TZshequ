@@ -1,0 +1,23 @@
+---
+import { siteMeta } from '../lib/community-store.ts';
+---
+
+<section
+  aria-label={siteMeta.ui_meta.disclosure_title}
+  class="rounded-2xl border border-[#DCE1EA] bg-[#F4F5F7] p-5 sm:p-6 space-y-3"
+>
+  <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#DCE1EA] pb-2.5">
+    <h2 class="text-sm font-extrabold text-[#141923] whitespace-nowrap">
+      {siteMeta.ui_meta.disclosure_title}
+    </h2>
+    <span class="rounded-md bg-[#E9F7F3] px-2.5 py-0.5 text-[11px] font-bold text-[#0B6B56] whitespace-nowrap">
+      {siteMeta.edition_tag} · 口径一致
+    </span>
+  </div>
+  <div class="grid gap-3 text-xs leading-relaxed text-[#3B4454] md:grid-cols-2">
+    <p>{siteMeta.disclosure.neutrality_statement}</p>
+    <p>{siteMeta.disclosure.affiliate_disclosure}</p>
+    <p>{siteMeta.disclosure.methodology_note}</p>
+    <p>{siteMeta.disclosure.no_fabrication_policy}</p>
+  </div>
+</section>
