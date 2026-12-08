@@ -24,7 +24,7 @@ export function getPrimaryOrigin(): string {
     normalizeApexOrigin(typeof process !== 'undefined' ? process.env?.SITE_URL : undefined) ??
     normalizeApexOrigin(typeof process !== 'undefined' ? process.env?.SITE_DOMAIN : undefined);
   const fromSite = normalizeApexOrigin(siteData.base_url) ?? normalizeApexOrigin(siteData.domain);
-  return fromEnv ?? fromSite ?? 'https://2027tizishequ.top';
+  return fromEnv ?? fromSite ?? 'https://2027tizishequ.mom';
 }
 
 export function getPrimaryHost(): string {
